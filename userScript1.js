@@ -15,9 +15,10 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
 var FK_BROWSE="FEfelozkaraoke";
 var fkOpen=false,fkMode=false,fkRoot=null,fkFocus=null,fkQuery="",fkResults=[],fkQueue=[],fkCurrent=null,fkSearchTimer=null,fkSeq=0,fkLastHash="";
 try{fkQueue=JSON.parse(window.localStorage.getItem("felozKaraokeQueue")||"[]")||[]}catch(e){fkQueue=[]}
+try{if(window.location.href.indexOf("watch")!==-1){var fkSaved=JSON.parse(window.localStorage.getItem("felozKaraokeCurrent")||"null");if(fkSaved&&fkSaved.id){fkCurrent=fkSaved;fkMode=true;}}}catch(e){}
 function fkSave(){try{window.localStorage.setItem("felozKaraokeQueue",JSON.stringify(fkQueue.slice(0,50)))}catch(e){}}
 function fkEl(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=text;return e}
-function fkFocusable(e,action,data){e.setAttribute("data-fk","1");e.__fkAction=action;e.__fkData=data||null;e.style.cursor="pointer";return e}
+function fkFocusable(e,action,data){e.setAttribute("data-fk","1");e.__fkAction=action;e.__fkData=(data===undefined?null:data);e.style.cursor="pointer";return e}
 function fkClear(e){while(e&&e.firstChild)e.removeChild(e.firstChild);}
 
 /* ---------- 1) Sisipkan menu Karaoke ke sidebar kiri ---------- */
@@ -95,18 +96,26 @@ function fkTitleOf(o){
 }
 function fkParseResults(root){
   var out=[],seen={},budget=120000;
-  function push(id,title,sub){
+  function push(id,title,sub,params){
     if(!id||id.length<6||seen[id]||!title)return;
-    seen[id]=1;out.push({id:id,title:title,sub:sub||""});
+    seen[id]=1;out.push({id:id,title:title,sub:sub||"",params:params||""});
+  }
+  function fkParamsOf(o){
+    try{
+      var w=(o&&(o.navigationEndpoint&&o.navigationEndpoint.watchEndpoint))||
+            (o&&o.onSelectCommand&&o.onSelectCommand.watchEndpoint)||
+            (o&&o.rendererContext&&o.rendererContext.commandContext&&o.rendererContext.commandContext.onTap&&o.rendererContext.commandContext.onTap.innertubeCommand&&o.rendererContext.commandContext.onTap.innertubeCommand.watchEndpoint);
+      return (w&&w.params)||"";
+    }catch(e){return "";}
   }
   function walk(o,depth){
     if(!o||typeof o!=="object"||depth>24||out.length>=60||--budget<0)return;
     try{
-      if(o.videoRenderer&&o.videoRenderer.videoId)push(o.videoRenderer.videoId,fkTitleOf(o.videoRenderer.title),fkTitleOf(o.videoRenderer.ownerText||o.videoRenderer.longBylineText));
-      if(o.tileRenderer&&o.tileRenderer.contentId&&o.tileRenderer.metadata)push(o.tileRenderer.contentId,fkTitleOf(o.tileRenderer.metadata.tileMetadataRenderer&&o.tileRenderer.metadata.tileMetadataRenderer.title),"");
+      if(o.videoRenderer&&o.videoRenderer.videoId)push(o.videoRenderer.videoId,fkTitleOf(o.videoRenderer.title),fkTitleOf(o.videoRenderer.ownerText||o.videoRenderer.longBylineText),fkParamsOf(o.videoRenderer));
+      if(o.tileRenderer&&o.tileRenderer.contentId&&o.tileRenderer.metadata)push(o.tileRenderer.contentId,fkTitleOf(o.tileRenderer.metadata.tileMetadataRenderer&&o.tileRenderer.metadata.tileMetadataRenderer.title),"",fkParamsOf(o.tileRenderer));
       if(o.lockupViewModel&&o.lockupViewModel.contentId){
         var m=o.lockupViewModel.metadata&&o.lockupViewModel.metadata.lockupMetadataViewModel;
-        push(o.lockupViewModel.contentId,fkTitleOf(m&&m.title),"");
+        push(o.lockupViewModel.contentId,fkTitleOf(m&&m.title),"",fkParamsOf(o.lockupViewModel));
       }
       if(o.videoId&&o.title&&typeof o.videoId==="string")push(o.videoId,fkTitleOf(o.title),fkTitleOf(o.ownerText||o.longBylineText||o.shortBylineText));
       for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k))walk(o[k],depth+1);}
@@ -162,12 +171,47 @@ function fkSearchFallback(query,finish){
 }
 
 /* ---------- 4) Putar + antrian otomatis ---------- */
+function fkResolveCommand(cmd){
+  try{
+    for(var k in window._yttv){
+      var inst=window._yttv[k]&&window._yttv[k].instance;
+      if(inst&&inst.resolveCommand){inst.resolveCommand(cmd);return true;}
+    }
+  }catch(e){}
+  return false;
+}
 function fkPlay(song,fromQueue){
-  if(!song)return;
+  if(!song||!song.id)return;
   fkMode=true;fkCurrent=song;
+  try{window.localStorage.setItem("felozKaraokeCurrent",JSON.stringify(song));}catch(e){}
   fkHide();
-  try{window.location.hash="#/watch?v="+song.id;}catch(e){}
   fkToastGlobal("♪ "+song.title);
+  var ep={videoId:song.id};
+  if(song.params)ep.params=song.params;
+  var ok=fkResolveCommand({clickTrackingParams:null,watchEndpoint:ep});
+  var started=Date.now();
+  var iv=setInterval(function(){
+    try{
+      var v=document.querySelector("video");
+      var playing=v&&!v.paused&&v.currentTime>0.2;
+      if(playing){clearInterval(iv);return;}
+      if(Date.now()-started>7000){
+        clearInterval(iv);
+        /* cadangan: muat penuh halaman TV dengan hash watch (deep-link),
+           bukan sekadar ganti hash yang diabaikan router tamu */
+        if(!playing)window.location.assign("https://www.youtube.com/tv#/watch?v="+encodeURIComponent(song.id));
+      }
+    }catch(e){clearInterval(iv);}
+  },700);
+  if(!ok){
+    setTimeout(function(){
+      try{
+        var v=document.querySelector("video");
+        if(!(v&&!v.paused&&v.currentTime>0.2)&&window.location.href.indexOf("watch")===-1)
+          window.location.assign("https://www.youtube.com/tv#/watch?v="+encodeURIComponent(song.id));
+      }catch(e){}
+    },900);
+  }
 }
 function fkNext(){
   if(fkQueue.length){var n=fkQueue.shift();fkSave();fkPlay(n,true);}
