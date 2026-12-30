@@ -4,9 +4,10 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
 
 ;(function(){function felozLogo(){try{var host=document.body||document.documentElement;if(!host)return;var kiri=document.getElementById("feloz-logo-kiri");if(kiri&&kiri.parentNode)kiri.parentNode.removeChild(kiri);var kanan=document.getElementById("feloz-logo-kanan");if(!kanan){kanan=document.createElement("div");kanan.id="feloz-logo-kanan";kanan.style.cssText="position:fixed;top:28px;right:0;width:470px;height:92px;background:#0f0ff0f;background:#0f0f0f;display:flex;align-items:center;justify-content:flex-end;padding:0 100px 0 12px;box-sizing:border-box;z-index:2147483647;pointer-events:none";var badge=document.createElement("div");badge.style.cssText="width:66px;height:46px;background:#ff0000;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;margin-right:8px";var tri=document.createElement("div");tri.style.cssText="width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:19px solid #ffffff;margin-left:4px";badge.appendChild(tri);kanan.appendChild(badge);var teks=document.createElement("div");teks.textContent="Feloz Tube";teks.style.cssText="color:#ffffff;font-family:\"Roboto Condensed\",\"Arial Narrow\",Roboto,Arial,sans-serif;font-size:44px;font-weight:700;letter-spacing:-2px;line-height:1;white-space:nowrap;flex:0 0 auto";kanan.appendChild(teks);host.appendChild(kanan);}var putar=window.location.href.indexOf("watch")!==-1;kanan.style.display=putar?"none":"flex";}catch(e){}}felozLogo();setInterval(felozLogo,3000);try{if(!window.__felozSambutan&&window.location.href.indexOf("watch")===-1){window.__felozSambutan=1;setTimeout(function(){try{var host=document.body||document.documentElement;if(!host||document.getElementById("feloz-sambutan"))return;var t=document.createElement("div");t.id="feloz-sambutan";t.textContent="Selamat Datang di Feloz Tube";t.style.cssText="position:fixed;top:132px;right:64px;background:rgba(18,18,18,0.94);color:#ffffff;font-family:Roboto,Arial,sans-serif;font-size:28px;font-weight:600;line-height:1.25;padding:14px 22px;border-radius:16px;border-left:6px solid #e62117;box-shadow:0 8px 28px rgba(0,0,0,0.55);z-index:2147483647;pointer-events:none;opacity:1;transition:opacity 0.6s ease";host.appendChild(t);setTimeout(function(){t.style.opacity="0";setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},700);},5000);}catch(e){}},2500);}}catch(e){}})();
 
+
 ;(function(){
 "use strict";
-/* ===== Feloz Tube: SATU APLIKASI 2 MODE =====
+/* ===== Feloz Tube: SATU APLIKASI 2 MODE — PENCARIAN ATAS, HASIL BAWAH =====
    Mode YouTube biasa (bawaan) + Mode Karaoke (klik menu "Karaoke"
    di sidebar kiri, sesudah Musik). Karaoke: cari saat mengetik,
    keyboard QWERTY remote, antrian, putar di player Tube,
@@ -196,7 +197,7 @@ function fkBuild(){
   stage.appendChild(head);
 
   /* panel antrian kiri */
-  var left=fkEl("div","position:absolute;left:24px;top:128px;width:400px;height:928px;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.14);border-radius:22px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column");
+  var left=fkEl("div","position:absolute;left:1300px;top:292px;width:596px;height:328px;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.14);border-radius:22px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column");
   left.appendChild(fkEl("div","font-size:32px;font-weight:800;margin-bottom:6px","Antrian Lagu"));
   var now=fkEl("div","font-size:22px;color:#ff7ac0;min-height:58px;line-height:1.3;margin-bottom:12px","");now.id="fk-now";left.appendChild(now);
   var qlist=fkEl("div","flex:1;overflow:hidden");qlist.id="fk-queue";left.appendChild(qlist);
@@ -206,8 +207,8 @@ function fkBuild(){
   left.appendChild(qbtns);stage.appendChild(left);
 
   /* tengah: cari + kategori + keyboard */
-  var mid=fkEl("div","position:absolute;left:448px;top:128px;width:700px;height:928px;display:flex;flex-direction:column");
-  var sbar=fkEl("div","height:76px;background:#fff;color:#111;border-radius:16px;display:flex;align-items:center;padding:0 24px;font-size:32px;font-weight:600;box-sizing:border-box;white-space:nowrap;overflow:hidden");
+  var mid=fkEl("div","position:absolute;left:24px;top:120px;width:1250px;height:500px;display:flex;flex-direction:column");
+  var sbar=fkEl("div","height:68px;background:#fff;color:#111;border-radius:16px;display:flex;align-items:center;padding:0 24px;font-size:32px;font-weight:600;box-sizing:border-box;white-space:nowrap;overflow:hidden");
   sbar.id="fk-searchbar";mid.appendChild(sbar);
   var cats=fkEl("div","display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px");
   FK_CATS.forEach(function(c){
@@ -227,14 +228,14 @@ function fkBuild(){
   kr.appendChild(fkFocusable(fkEl("div","width:170px;height:62px;line-height:62px;text-align:center;font-size:25px;font-weight:700;border-radius:12px;background:rgba(255,255,255,0.13)","⌫ Hapus"),"backspace"));
   kr.appendChild(fkFocusable(fkEl("div","width:170px;height:62px;line-height:62px;text-align:center;font-size:25px;font-weight:800;border-radius:12px;background:#d6006d","Cari"),"search-now"));
   kb.appendChild(kr);mid.appendChild(kb);
-  var hint=fkEl("div","margin-top:22px;font-size:23px;line-height:1.5;color:#cfcfd8","Ketik nama lagu / penyanyi, hasil karaoke muncul sendiri.\nOK di lagu = putar sekarang • ＋ Antri = masuk antrian, diputar bergiliran otomatis.");
+  var hint=fkEl("div","margin-top:10px;font-size:21px;line-height:1.5;color:#cfcfd8","Ketik nama lagu / penyanyi, hasil karaoke muncul sendiri.\nOK di lagu = putar sekarang • ＋ Antri = masuk antrian, diputar bergiliran otomatis.");
   hint.style.whiteSpace="pre-line";mid.appendChild(hint);
   stage.appendChild(mid);
 
   /* kanan: hasil */
-  var right=fkEl("div","position:absolute;left:1172px;top:128px;width:724px;height:928px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);border-radius:22px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column");
+  var right=fkEl("div","position:absolute;left:24px;top:640px;width:1872px;height:416px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);border-radius:22px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column");
   var rtitle=fkEl("div","font-size:30px;font-weight:800;margin-bottom:14px","Hasil Karaoke");rtitle.id="fk-result-title";right.appendChild(rtitle);
-  var rlist=fkEl("div","flex:1;overflow-y:auto;overflow-x:hidden;padding-right:6px");rlist.id="fk-results";right.appendChild(rlist);
+  var rlist=fkEl("div","flex:1;overflow-y:auto;overflow-x:hidden;padding-right:6px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 18px");rlist.id="fk-results";right.appendChild(rlist);
   stage.appendChild(right);
 
   var toast=fkEl("div","position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:#fff;color:#a10052;font-size:27px;font-weight:800;padding:15px 34px;border-radius:999px;display:none;box-shadow:0 10px 34px rgba(0,0,0,0.6)");toast.id="fk-toast";stage.appendChild(toast);
@@ -256,20 +257,20 @@ function fkRenderQueue(){
   now.textContent=fkCurrent?("▶ Sekarang: "+fkCurrent.title):"Belum ada lagu diputar";
   q.innerHTML="";
   if(!fkQueue.length){q.appendChild(fkEl("div","font-size:23px;color:#bdbdc9;line-height:1.5","Antrian kosong.\nPilih lagu lalu pencet ＋ Antri."));q.firstChild.style.whiteSpace="pre-line";}
-  fkQueue.slice(0,8).forEach(function(song,i){
+  fkQueue.slice(0,3).forEach(function(song,i){
     var row=fkEl("div","display:flex;align-items:center;gap:10px;margin-bottom:10px");
     var item=fkFocusable(fkEl("div","flex:1;font-size:23px;font-weight:600;line-height:1.3;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.10);max-height:76px;overflow:hidden",(i+1)+". "+song.title),"queue-play",i);
     var del=fkFocusable(fkEl("div","width:56px;height:56px;line-height:56px;text-align:center;font-size:26px;font-weight:800;border-radius:14px;background:rgba(255,255,255,0.10)","✕"),"queue-del",i);
     row.appendChild(item);row.appendChild(del);q.appendChild(row);
   });
-  if(fkQueue.length>8)q.appendChild(fkEl("div","font-size:22px;color:#bdbdc9","+"+(fkQueue.length-8)+" lagu lagi di antrian"));
+  if(fkQueue.length>3)q.appendChild(fkEl("div","font-size:22px;color:#bdbdc9","+"+(fkQueue.length-3)+" lagu lagi di antrian"));
 }
 function fkRenderResults(){
   var list=document.getElementById("fk-results");if(!list)return;
   list.innerHTML="";
   if(!fkResults.length){list.appendChild(fkEl("div","font-size:25px;color:#bdbdc9;line-height:1.5;padding:12px","Tidak ada hasil. Coba kata lain."));return;}
   fkResults.slice(0,30).forEach(function(song,i){
-    var row=fkEl("div","display:flex;align-items:center;gap:14px;margin-bottom:12px");
+    var row=fkEl("div","display:flex;align-items:center;gap:12px;margin-bottom:12px;width:calc(50% - 9px);box-sizing:border-box");
     var item=fkFocusable(fkEl("div","flex:1;display:flex;align-items:center;gap:16px;padding:10px;border-radius:16px;background:rgba(255,255,255,0.07);box-sizing:border-box;min-width:0"),"play",i);
     var img=document.createElement("img");
     img.src="https://i.ytimg.com/vi/"+song.id+"/mqdefault.jpg";
