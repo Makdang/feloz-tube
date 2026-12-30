@@ -60,9 +60,9 @@ function fkIsFocused(el){
   if(!el)return false;
   try{
     var a=document.activeElement;
-    if(a&&(a===el||el.contains(a)||a.contains(el)))return true;
+    if(a&&a!==document.body&&a!==document.documentElement&&(a===el||el.contains(a)))return true;
     var f=document.querySelector(":focus");
-    if(f&&(f===el||el.contains(f)||f.contains(el)))return true;
+    if(f&&f!==document.body&&f!==document.documentElement&&(f===el||el.contains(f)))return true;
     var c=" "+(el.className||"")+" ";
     if(/focus/i.test(c))return true;
     if(el.hasAttribute&& (el.hasAttribute("focused")||el.getAttribute("aria-selected")==="true"))return true;
@@ -678,14 +678,21 @@ function wpEntryEl(){
 function wpIsFocused(el){
   if (!el) return false;
   try{
+    /* KETAT: hanya elemen menu itu sendiri / anaknya yang fokus.
+       JANGAN ae.contains(el): activeElement sering body/container
+       yang memuat semua, akibatnya OK di video membuka wallpaper.
+       JANGAN kelas selected/active: entry Wallpaper browseId home
+       (FEwhat_to_watch) jadi "selected" di beranda walau fokus di video. */
     var ae = document.activeElement;
-    if (ae && (ae === el || el.contains(ae) || ae.contains(el))) return true;
+    if (ae && ae !== document.body && ae !== document.documentElement && (ae === el || el.contains(ae))) return true;
     var f = document.querySelector(":focus");
-    if (f && (f === el || el.contains(f) || f.contains(el))) return true;
+    if (f && f !== document.body && f !== document.documentElement && (f === el || el.contains(f))) return true;
     var z = document.querySelector(".zylon-focus");
-    if (z && (z === el || el.contains(z) || z.contains(el))) return true;
+    if (z && (z === el || el.contains(z))) return true;
     var cls = (el.className && el.className.toString) ? el.className.toString() : "";
-    if (/focus|selected|active/i.test(cls)) return true;
+    if (/zylon-focus|focused/i.test(cls)) return true;
+    if (el.hasAttribute && el.hasAttribute("focused")) return true;
+    if (el.querySelector && el.querySelector(".zylon-focus,[focused]")) return true;
   }catch(e){}
   return false;
 }
@@ -801,7 +808,7 @@ function wpKeyHandler(ev){
       var cands = [document.querySelector(":focus"), document.activeElement, document.querySelector(".zylon-focus")];
       for (var ci = 0; ci < cands.length; ci++){
         var f = cands[ci];
-        if (f && (f.textContent || "").replace(/\s+/g, " ").trim() === "Wallpaper"){ ev.preventDefault(); ev.stopPropagation(); wpShow(); return false; }
+        if (f && el && (f === el || el.contains(f)) && (f.textContent || "").replace(/\s+/g, " ").trim() === "Wallpaper"){ ev.preventDefault(); ev.stopPropagation(); wpShow(); return false; }
       }
     }catch(e){}
   }
