@@ -12,9 +12,12 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
    di sidebar kiri, tepat di bawah Telusuri/pencarian). Karaoke: cari saat mengetik,
    keyboard QWERTY remote, antrian, putar di player Tube,
    lagu berikutnya otomatis dari antrian. Back / Mode YouTube = kembali. */
-var FK_BROWSE="FEfelozkaraoke";
+var FK_BROWSE="FEfelozkaraoke"; /* penanda lama, tidak dipakai sebagai browseId */
+var FK_ENTRY_BROWSE="FEwhat_to_watch";
 var fkOpen=false,fkMode=false,fkRoot=null,fkFocus=null,fkQuery="",fkResults=[],fkQueue=[],fkCurrent=null,fkSearchTimer=null,fkSeq=0,fkLastHash="";
+var fkFocusTouched=false,fkPendingResultFocus=false,fkLastAddedId=null,fkSwallowUntil=0;
 try{fkQueue=JSON.parse(window.localStorage.getItem("felozKaraokeQueue")||"[]")||[]}catch(e){fkQueue=[]}
+try{var fkSeenQ={};fkQueue=fkQueue.filter(function(q){if(!q||!q.id||fkSeenQ[q.id])return false;fkSeenQ[q.id]=1;return true;});}catch(e){}
 try{if(window.location.href.indexOf("watch")!==-1){var fkSaved=JSON.parse(window.localStorage.getItem("felozKaraokeCurrent")||"null");if(fkSaved&&fkSaved.id){fkCurrent=fkSaved;fkMode=true;}}}catch(e){}
 function fkSave(){try{window.localStorage.setItem("felozKaraokeQueue",JSON.stringify(fkQueue.slice(0,50)))}catch(e){}}
 function fkEl(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=text;return e}
@@ -33,7 +36,7 @@ try{
           if(t==="Karaoke")ada=true;
           if(t==="Telusuri"||t==="Search"||t==="Penelusuran")idx=i;}
         if(!ada){
-          var entry={guideEntryRenderer:{navigationEndpoint:{browseEndpoint:{browseId:FK_BROWSE}},trackingParams:null,formattedTitle:{simpleText:"Karaoke"},icon:{iconType:"YOUTUBE_MUSIC"}}};
+          var entry={guideEntryRenderer:{navigationEndpoint:{browseEndpoint:{browseId:FK_ENTRY_BROWSE}},trackingParams:null,formattedTitle:{simpleText:"Karaoke"},icon:{iconType:"YOUTUBE_MUSIC"}}};
           if(idx>=0)items.splice(idx+1,0,entry);else items.splice(Math.max(0,items.length-1),0,entry);
         }
       }
@@ -252,16 +255,16 @@ function fkBuild(){
   var head=fkEl("div","position:absolute;left:0;top:0;width:1920px;height:104px;background:linear-gradient(90deg,#d6006d,#7a003c);display:flex;align-items:center;padding:0 36px;box-sizing:border-box");
   head.appendChild(fkEl("div","font-size:44px;font-weight:800;letter-spacing:1px;margin-right:44px;white-space:nowrap","♪ FELOZ KARAOKE"));
   var tabYt=fkFocusable(fkEl("div","font-size:28px;font-weight:700;padding:14px 30px;border-radius:999px;background:rgba(0,0,0,0.35);margin-right:16px;white-space:nowrap","▶ Mode YouTube"),"mode-youtube");
-  var tabK=fkEl("div","font-size:28px;font-weight:800;padding:14px 30px;border-radius:999px;background:#fff;color:#a10052;white-space:nowrap","♪ Mode Karaoke");
+  var tabK=fkFocusable(fkEl("div","font-size:28px;font-weight:800;padding:14px 30px;border-radius:999px;background:#fff;color:#a10052;white-space:nowrap","♪ Mode Karaoke"),"mode-karaoke");
   head.appendChild(tabYt);head.appendChild(tabK);
   head.appendChild(fkEl("div","margin-left:auto;font-size:23px;opacity:0.92;white-space:nowrap","Back = kembali ke YouTube"));
   stage.appendChild(head);
 
   /* panel antrian kiri */
-  var left=fkEl("div","position:absolute;left:1300px;top:292px;width:596px;height:328px;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.14);border-radius:22px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column");
-  left.appendChild(fkEl("div","font-size:32px;font-weight:800;margin-bottom:6px","Antrian Lagu"));
+  var left=fkEl("div","position:absolute;left:1300px;top:112px;width:596px;height:520px;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.14);border-radius:22px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column");
+  var qtitle=fkEl("div","font-size:32px;font-weight:800;margin-bottom:6px","Antrian Lagu");qtitle.id="fk-queue-title";left.appendChild(qtitle);
   var now=fkEl("div","font-size:22px;color:#ff7ac0;min-height:58px;line-height:1.3;margin-bottom:12px","");now.id="fk-now";left.appendChild(now);
-  var qlist=fkEl("div","flex:1;overflow:hidden");qlist.id="fk-queue";left.appendChild(qlist);
+  var qlist=fkEl("div","flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 6px 2px 2px");qlist.id="fk-queue";left.appendChild(qlist);
   var qbtns=fkEl("div","display:flex;gap:12px;margin-top:14px");
   qbtns.appendChild(fkFocusable(fkEl("div","flex:1;text-align:center;font-size:24px;font-weight:700;padding:16px 6px;border-radius:14px;background:#d6006d","▶▶ Berikutnya"),"next"));
   qbtns.appendChild(fkFocusable(fkEl("div","flex:1;text-align:center;font-size:24px;font-weight:700;padding:16px 6px;border-radius:14px;background:rgba(255,255,255,0.14)","Kosongkan"),"clear-queue"));
@@ -296,35 +299,65 @@ function fkBuild(){
   /* kanan: hasil */
   var right=fkEl("div","position:absolute;left:24px;top:640px;width:1872px;height:416px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);border-radius:22px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column");
   var rtitle=fkEl("div","font-size:30px;font-weight:800;margin-bottom:14px","Hasil Karaoke");rtitle.id="fk-result-title";right.appendChild(rtitle);
-  var rlist=fkEl("div","flex:1 1 auto;min-height:220px;overflow-y:auto;overflow-x:hidden;padding-right:6px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 18px");rlist.id="fk-results";right.appendChild(rlist);
+  var rlist=fkEl("div","flex:1 1 auto;min-height:220px;overflow-y:auto;overflow-x:hidden;padding:10px 10px 4px 10px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 18px");rlist.id="fk-results";right.appendChild(rlist);
   stage.appendChild(right);
 
-  var toast=fkEl("div","position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:#fff;color:#a10052;font-size:27px;font-weight:800;padding:15px 34px;border-radius:999px;display:none;box-shadow:0 10px 34px rgba(0,0,0,0.6)");toast.id="fk-toast";stage.appendChild(toast);
+  var toast=fkEl("div","position:absolute;right:36px;top:18px;max-width:640px;background:#fff;color:#a10052;font-size:26px;font-weight:800;padding:15px 30px;border-radius:999px;display:none;box-shadow:0 10px 34px rgba(0,0,0,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis");toast.id="fk-toast";stage.appendChild(toast);
   fkRoot.style.display="none";
   host.appendChild(fkRoot);
 }
 function fkToast(msg){
   var t=document.getElementById("fk-toast");if(!t)return;
   t.textContent=msg;t.style.display="block";
-  clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.display="none";},2600);
+  clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.display="none";},4500);
 }
 function fkRenderSearchbar(){
   var s=document.getElementById("fk-searchbar");if(!s)return;
   s.textContent=fkQuery?(""+fkQuery):"Ketik nama lagu / penyanyi…";
   s.style.color=fkQuery?"#111":"#777";
 }
-function fkRenderQueue(){
-  var q=document.getElementById("fk-queue"),now=document.getElementById("fk-now");if(!q)return;
-  now.textContent=fkCurrent?("▶ Sekarang: "+fkCurrent.title):"Belum ada lagu diputar";
+function fkSyncAddButtons(){
+  try{
+    var list=document.getElementById("fk-results");if(!list)return;
+    var btns=list.querySelectorAll("[data-fk]"),queued={};
+    fkQueue.forEach(function(song){queued[song.id]=1;});
+    for(var i=0;i<btns.length;i++){
+      if(btns[i].__fkAction!=="add-queue")continue;
+      var s=fkResults[btns[i].__fkData],on=!!(s&&queued[s.id]);
+      btns[i].textContent=on?"✓\nDi Antri":"＋\nAntri";
+      btns[i].style.whiteSpace="pre-line";
+      btns[i].style.background=on?"#d6006d":"rgba(214,0,109,0.28)";
+    }
+  }catch(e){}
+}
+function fkRenderQueue(scrollToLast){
+  var q=document.getElementById("fk-queue"),now=document.getElementById("fk-now"),qt=document.getElementById("fk-queue-title");if(!q)return;
+  var fa=fkFocus&&fkFocus.__fkAction,fd=fkFocus&&fkFocus.__fkData,focusGone=false;
+  if(now)now.textContent=fkCurrent?("▶ Sekarang: "+fkCurrent.title):"Belum ada lagu diputar";
+  if(qt)qt.textContent="Antrian Lagu ("+fkQueue.length+")";
   fkClear(q);
   if(!fkQueue.length){q.appendChild(fkEl("div","font-size:23px;color:#bdbdc9;line-height:1.5","Antrian kosong.\nPilih lagu lalu pencet ＋ Antri."));q.firstChild.style.whiteSpace="pre-line";}
-  fkQueue.slice(0,3).forEach(function(song,i){
-    var row=fkEl("div","display:flex;align-items:center;gap:10px;margin-bottom:10px");
-    var item=fkFocusable(fkEl("div","flex:1;font-size:23px;font-weight:600;line-height:1.3;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.10);max-height:76px;overflow:hidden",(i+1)+". "+song.title),"queue-play",i);
-    var del=fkFocusable(fkEl("div","width:56px;height:56px;line-height:56px;text-align:center;font-size:26px;font-weight:800;border-radius:14px;background:rgba(255,255,255,0.10)","✕"),"queue-del",i);
+  fkQueue.forEach(function(song,i){
+    var row=fkEl("div","display:flex;align-items:center;gap:10px;margin-bottom:8px");
+    var bg=(song.id===fkLastAddedId)?"rgba(214,0,109,0.55)":"rgba(255,255,255,0.10)";
+    var item=fkFocusable(fkEl("div","flex:1;height:62px;box-sizing:border-box;display:flex;align-items:center;font-size:22px;font-weight:600;line-height:1.25;padding:8px 14px;border-radius:14px;background:"+bg+";overflow:hidden",(i+1)+". "+song.title),"queue-play",i);
+    var del=fkFocusable(fkEl("div","width:56px;height:62px;line-height:62px;text-align:center;font-size:26px;font-weight:800;border-radius:14px;background:rgba(255,255,255,0.10);flex:0 0 auto","✕"),"queue-del",i);
     row.appendChild(item);row.appendChild(del);q.appendChild(row);
   });
-  if(fkQueue.length>3)q.appendChild(fkEl("div","font-size:22px;color:#bdbdc9","+"+(fkQueue.length-3)+" lagu lagi di antrian"));
+  fkSyncAddButtons();
+  if(scrollToLast){try{q.scrollTop=q.scrollHeight;}catch(e){}}
+  if(fkOpen&&fkFocus&&!document.contains(fkFocus)){
+    focusGone=true;
+    var target=null,items=fkFocusables();
+    for(var j=0;j<items.length;j++){if(items[j].__fkAction===fa&&items[j].__fkData===fd){target=items[j];break;}}
+    if(!target&&(fa==="queue-play"||fa==="queue-del")){
+      var idx=Math.min(typeof fd==="number"?fd:0,Math.max(0,fkQueue.length-1));
+      for(var k=0;k<items.length;k++){if(items[k].__fkAction===fa&&items[k].__fkData===idx){target=items[k];break;}}
+    }
+    if(!target)for(var m=0;m<items.length;m++){if(items[m].__fkAction==="next"){target=items[m];break;}}
+    fkSetFocus(target||fkFirstResult()||items[0]);
+  }
+  return focusGone;
 }
 function fkRenderResults(){
   var list=document.getElementById("fk-results");if(!list)return;
@@ -341,7 +374,8 @@ function fkRenderResults(){
     tx.appendChild(fkEl("div","font-size:25px;font-weight:700;line-height:1.32;max-height:100px;overflow:hidden",song.title));
     if(song.sub)tx.appendChild(fkEl("div","font-size:21px;color:#bdbdc9;margin-top:5px;white-space:nowrap;overflow:hidden",song.sub));
     item.appendChild(tx);
-    var add=fkFocusable(fkEl("div","width:118px;height:94px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:23px;font-weight:800;line-height:1.25;border-radius:16px;background:rgba(214,0,109,0.28);flex:0 0 auto","＋\nAntri"),"add-queue",i);
+    var inQ=fkQueue.some(function(qs){return qs.id===song.id;});
+    var add=fkFocusable(fkEl("div","width:118px;height:94px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:23px;font-weight:800;line-height:1.25;border-radius:16px;background:"+(inQ?"#d6006d":"rgba(214,0,109,0.28)")+";flex:0 0 auto",inQ?"✓\nDi Antri":"＋\nAntri"),"add-queue",i);
     add.style.whiteSpace="pre-line";
     row.appendChild(item);row.appendChild(add);list.appendChild(row);
   });
@@ -354,8 +388,14 @@ function fkDoSearch(q){
     if(seq!==fkSeq)return;
     fkResults=list;
     if(rt)rt.textContent="Hasil Karaoke"+(q?(" — "+q):"")+(list.length?(" ("+list.length+")"):"");
+    var fa=fkFocus&&fkFocus.__fkAction,fd=fkFocus&&fkFocus.__fkData;
     fkRenderResults();
-    if(fkOpen&&(!fkFocus||!document.contains(fkFocus)))fkSetFocus(fkFirstResult()||fkFocusables()[0]);
+    if(!fkOpen)return;
+    if(fkFocus&&document.contains(fkFocus)&&!fkPendingResultFocus&&fkFocusTouched)return;
+    if(fkPendingResultFocus||!fkFocusTouched){fkPendingResultFocus=false;fkSetFocus(fkFirstResult()||fkFocusables()[0]);return;}
+    var target=null,items=fkFocusables();
+    for(var j=0;j<items.length;j++){if(items[j].__fkAction===fa&&items[j].__fkData===fd){target=items[j];break;}}
+    fkSetFocus(target||fkFirstResult()||items[0]);
   });
 }
 function fkScheduleSearch(){
@@ -382,16 +422,28 @@ function fkSetFocus(el){
 }
 function fkMove(dir){
   var items=fkFocusables();if(!items.length)return;
-  if(!fkFocus||items.indexOf(fkFocus)===-1){fkSetFocus(items[0]);return;}
+  fkFocusTouched=true;fkPendingResultFocus=false;
+  if(!fkFocus||items.indexOf(fkFocus)===-1){fkSetFocus(fkFirstResult()||items[0]);return;}
   var cur=fkFocus.getBoundingClientRect(),cx=cur.left+cur.width/2,cy=cur.top+cur.height/2,best=null,bestScore=1e18;
   items.forEach(function(el){
     if(el===fkFocus)return;
-    var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-cx,dy=y-cy,primary,secondary;
-    if(dir==="left"){if(dx>=-8)return;primary=-dx;secondary=Math.abs(dy);}
-    else if(dir==="right"){if(dx<=8)return;primary=dx;secondary=Math.abs(dy);}
-    else if(dir==="up"){if(dy>=-8)return;primary=-dy;secondary=Math.abs(dx);}
-    else{if(dy<=8)return;primary=dy;secondary=Math.abs(dx);}
-    var score=primary+secondary*2.2;
+    var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-cx,dy=y-cy,gap,secondary,overlap;
+    if(dir==="left"||dir==="right"){
+      if(dir==="left"&&dx>=-8)return;
+      if(dir==="right"&&dx<=8)return;
+      gap=(dir==="right")?Math.max(0,r.left-cur.right):Math.max(0,cur.left-r.right);
+      overlap=Math.min(cur.bottom,r.bottom)-Math.max(cur.top,r.top);
+      secondary=overlap>0?0:Math.abs(dy);
+      if(secondary>60)return;
+    }else{
+      if(dir==="up"&&dy>=-8)return;
+      if(dir==="down"&&dy<=8)return;
+      gap=(dir==="down")?Math.max(0,r.top-cur.bottom):Math.max(0,cur.top-r.bottom);
+      overlap=Math.min(cur.right,r.right)-Math.max(cur.left,r.left);
+      secondary=overlap>0?0:Math.abs(dx);
+      if(secondary>300)return;
+    }
+    var score=gap+secondary*1.4+Math.abs((dir==="left"||dir==="right")?dy:dx)*0.01;
     if(score<bestScore){bestScore=score;best=el;}
   });
   if(best)fkSetFocus(best);
@@ -399,29 +451,38 @@ function fkMove(dir){
 function fkActivate(){
   if(!fkFocus)return;
   var a=fkFocus.__fkAction,d=fkFocus.__fkData;
+  fkFocusTouched=true;
   if(a==="mode-youtube"){fkHide();fkToastGlobal("▶ Mode YouTube");}
+  else if(a==="mode-karaoke"){fkToast("♪ Sudah Mode Karaoke");fkSetFocus(fkFirstResult()||fkFocus);}
   else if(a==="key"){fkQuery=(fkQuery+d).slice(0,60);fkRenderSearchbar();fkScheduleSearch();}
   else if(a==="backspace"){fkQuery=fkQuery.slice(0,-1);fkRenderSearchbar();fkScheduleSearch();}
-  else if(a==="search-now"){if(fkQuery.trim())fkDoSearch(fkQuery.trim());}
-  else if(a==="cat"){fkQuery=d;fkRenderSearchbar();fkDoSearch(d);}
+  else if(a==="search-now"){if(fkQuery.trim()){fkPendingResultFocus=true;fkDoSearch(fkQuery.trim());}}
+  else if(a==="cat"){fkQuery=d;fkRenderSearchbar();fkPendingResultFocus=true;fkDoSearch(d);}
   else if(a==="play"){fkPlay(fkResults[d]);}
-  else if(a==="add-queue"){var s=fkResults[d];if(s){fkQueue.push(s);fkSave();fkRenderQueue();fkToast("♪ Masuk antrian nomor "+fkQueue.length);}}
+  else if(a==="add-queue"){var s=fkResults[d];if(s){var at=-1;for(var qi=0;qi<fkQueue.length;qi++){if(fkQueue[qi].id===s.id){at=qi;break;}}fkLastAddedId=s.id;if(at>=0){fkRenderQueue(false);fkToast("♪ Sudah di antrian nomor "+(at+1));try{var ql=document.getElementById("fk-queue");if(ql&&ql.children[at])ql.children[at].scrollIntoView({block:"nearest"});}catch(e){}}else{fkQueue.push(s);fkSave();fkRenderQueue(true);fkToast("♪ Masuk antrian nomor "+fkQueue.length);}}}
   else if(a==="queue-play"){var q=fkQueue.splice(d,1)[0];fkSave();fkPlay(q,true);}
-  else if(a==="queue-del"){fkQueue.splice(d,1);fkSave();fkRenderQueue();fkSetFocus(fkFocusables()[0]);}
-  else if(a==="next"){fkNext();}
-  else if(a==="clear-queue"){fkQueue=[];fkSave();fkRenderQueue();fkToast("Antrian dikosongkan");}
+  else if(a==="queue-del"){var gone=fkQueue.splice(d,1)[0];if(gone&&gone.id===fkLastAddedId)fkLastAddedId=null;fkSave();fkRenderQueue(false);fkToast("✕ Dihapus dari antrian");}
+  else if(a==="next"){if(!fkQueue.length)fkToast("Antrian kosong");else fkNext();}
+  else if(a==="clear-queue"){if(!fkQueue.length)fkToast("Antrian sudah kosong");else{fkQueue=[];fkLastAddedId=null;fkSave();fkRenderQueue(false);fkToast("Antrian dikosongkan");}}
 }
 function fkShow(){
+  if(fkRoot&&!document.contains(fkRoot)){fkRoot=null;fkFocus=null;}
   if(!fkRoot)fkBuild();
-  fkOpen=true;fkMode=true;
+  fkOpen=true;fkMode=true;fkFocusTouched=false;fkPendingResultFocus=false;
   fkRoot.style.display="block";
-  fkRenderSearchbar();fkRenderQueue();
+  fkRenderSearchbar();fkRenderQueue(false);
   if(!fkResults.length)fkDoSearch(fkQuery.trim()||"dangdut populer");
   else fkRenderResults();
-  setTimeout(function(){fkSetFocus(fkFirstResult()||fkFocusables()[0]);},60);
+  setTimeout(function(){
+    if(!fkOpen||fkFocusTouched)return;
+    var first=fkFirstResult();
+    if(first)fkSetFocus(first);
+    else{var items=fkFocusables(),cat=null;for(var i=0;i<items.length;i++){if(items[i].__fkAction==="cat"){cat=items[i];break;}}fkSetFocus(cat||items[0]);}
+  },60);
 }
 function fkHide(){
   fkOpen=false;
+  fkSwallowUntil=Date.now()+1200;
   if(fkRoot)fkRoot.style.display="none";
 }
 window.__felozKaraoke={show:fkShow,hide:fkHide,version:1};
@@ -441,13 +502,19 @@ function fkKeyHandler(ev){
     else if(code===405||code===75){fkHide();}
     return false;
   }
+  if(ev.type!=="keydown"&&Date.now()<fkSwallowUntil&&(code===13||code===32||code===27||code===461||code===10009||code===8||code===4)){
+    ev.preventDefault();ev.stopPropagation();return false;
+  }
   /* di luar overlay: OK pada menu Karaoke = pindah mode */
   if(ev.type==="keydown"&&(code===13||code===32)){
     var el=fkEntryEl();
     if(el&&fkIsFocused(el)){ev.preventDefault();ev.stopPropagation();fkShow();return false;}
     try{
-      var f=document.querySelector(":focus");
-      if(f&&(f.textContent||"").replace(/\s+/g," ").trim()==="Karaoke"){ev.preventDefault();ev.stopPropagation();fkShow();return false;}
+      var cands=[document.querySelector(":focus"),document.activeElement,document.querySelector(".zylon-focus")];
+      for(var ci=0;ci<cands.length;ci++){
+        var f=cands[ci];
+        if(f&&(f.textContent||"").replace(/\s+/g," ").trim()==="Karaoke"){ev.preventDefault();ev.stopPropagation();fkShow();return false;}
+      }
     }catch(e){}
   }
   /* jalan pintas: tombol kuning (405) / huruf K */
