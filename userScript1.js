@@ -9,7 +9,7 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
 "use strict";
 /* ===== Feloz Tube: SATU APLIKASI 2 MODE — PENCARIAN ATAS, HASIL BAWAH =====
    Mode YouTube biasa (bawaan) + Mode Karaoke (klik menu "Karaoke"
-   di sidebar kiri, sesudah Musik). Karaoke: cari saat mengetik,
+   di sidebar kiri, tepat di bawah Telusuri/pencarian). Karaoke: cari saat mengetik,
    keyboard QWERTY remote, antrian, putar di player Tube,
    lagu berikutnya otomatis dari antrian. Back / Mode YouTube = kembali. */
 var FK_BROWSE="FEfelozkaraoke";
@@ -29,7 +29,7 @@ try{
         var items=r.items[0].guideSectionRenderer.items,ada=false,idx=-1,i,t;
         for(i=0;i<items.length;i++){t=items[i]&&items[i].guideEntryRenderer&&items[i].guideEntryRenderer.formattedTitle&&items[i].guideEntryRenderer.formattedTitle.simpleText;
           if(t==="Karaoke")ada=true;
-          if(t==="Musik"||t==="Music")idx=i;}
+          if(t==="Telusuri"||t==="Search"||t==="Penelusuran")idx=i;}
         if(!ada){
           var entry={guideEntryRenderer:{navigationEndpoint:{browseEndpoint:{browseId:FK_BROWSE}},trackingParams:null,formattedTitle:{simpleText:"Karaoke"},icon:{iconType:"YOUTUBE_MUSIC"}}};
           if(idx>=0)items.splice(idx+1,0,entry);else items.splice(Math.max(0,items.length-1),0,entry);
