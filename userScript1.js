@@ -131,8 +131,8 @@ function fkParseResults(root){
     if(!o||typeof o!=="object"||depth>24||out.length>=60||--budget<0)return;
     try{
       if(o.videoRenderer&&o.videoRenderer.videoId)push(o.videoRenderer.videoId,fkTitleOf(o.videoRenderer.title),fkTitleOf(o.videoRenderer.ownerText||o.videoRenderer.longBylineText),fkParamsOf(o.videoRenderer),fkMetaOf(o.videoRenderer));
-      if(o.tileRenderer&&o.tileRenderer.contentId&&o.tileRenderer.metadata&&(!o.tileRenderer.contentType||/VIDEO/i.test(o.tileRenderer.contentType)))push(o.tileRenderer.contentId,fkTitleOf(o.tileRenderer.metadata.tileMetadataRenderer&&o.tileRenderer.metadata.tileMetadataRenderer.title),"",fkParamsOf(o.tileRenderer));
-      if(o.lockupViewModel&&o.lockupViewModel.contentId&&(!o.lockupViewModel.contentType||/VIDEO/i.test(o.lockupViewModel.contentType))){
+      if(o.tileRenderer&&o.tileRenderer.contentId&&o.tileRenderer.metadata)push(o.tileRenderer.contentId,fkTitleOf(o.tileRenderer.metadata.tileMetadataRenderer&&o.tileRenderer.metadata.tileMetadataRenderer.title),"",fkParamsOf(o.tileRenderer));
+      if(o.lockupViewModel&&o.lockupViewModel.contentId){
         var m=o.lockupViewModel.metadata&&o.lockupViewModel.metadata.lockupMetadataViewModel;
         push(o.lockupViewModel.contentId,fkTitleOf(m&&m.title),"",fkParamsOf(o.lockupViewModel));
       }
