@@ -18,6 +18,7 @@ try{fkQueue=JSON.parse(window.localStorage.getItem("felozKaraokeQueue")||"[]")||
 function fkSave(){try{window.localStorage.setItem("felozKaraokeQueue",JSON.stringify(fkQueue.slice(0,50)))}catch(e){}}
 function fkEl(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=text;return e}
 function fkFocusable(e,action,data){e.setAttribute("data-fk","1");e.__fkAction=action;e.__fkData=data||null;e.style.cursor="pointer";return e}
+function fkClear(e){while(e&&e.firstChild)e.removeChild(e.firstChild);}
 
 /* ---------- 1) Sisipkan menu Karaoke ke sidebar kiri ---------- */
 try{
@@ -93,13 +94,13 @@ function fkTitleOf(o){
   return "";
 }
 function fkParseResults(root){
-  var out=[],seen={};
+  var out=[],seen={},budget=120000;
   function push(id,title,sub){
     if(!id||id.length<6||seen[id]||!title)return;
     seen[id]=1;out.push({id:id,title:title,sub:sub||""});
   }
   function walk(o,depth){
-    if(!o||typeof o!=="object"||depth>14||out.length>=60)return;
+    if(!o||typeof o!=="object"||depth>24||out.length>=60||--budget<0)return;
     try{
       if(o.videoRenderer&&o.videoRenderer.videoId)push(o.videoRenderer.videoId,fkTitleOf(o.videoRenderer.title),fkTitleOf(o.videoRenderer.ownerText||o.videoRenderer.longBylineText));
       if(o.tileRenderer&&o.tileRenderer.contentId&&o.tileRenderer.metadata)push(o.tileRenderer.contentId,fkTitleOf(o.tileRenderer.metadata.tileMetadataRenderer&&o.tileRenderer.metadata.tileMetadataRenderer.title),"");
@@ -132,16 +133,19 @@ function fkSearch(q,cb){
   }catch(e){}
   fkSearchFallback(query,finish);
 }
+function fkFetchTimeout(url,opts,ms){
+  return Promise.race([fetch(url,opts),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},ms);})]);
+}
 function fkSearchFallback(query,finish){
   function htmlFallback(){
     try{
-      fetch("https://www.youtube.com/results?search_query="+encodeURIComponent(query),{credentials:"include"})
+      fkFetchTimeout("https://www.youtube.com/results?search_query="+encodeURIComponent(query),{credentials:"include"},9000)
         .then(function(r){return r.text();})
         .then(function(html){
-          var m=html.match(/ytInitialData\s*=\s*(\{.+?\});<\/script>/s)||html.match(/var ytInitialData = (\{.+?\});/s);
-          if(m){try{var l=fkParseResults(JSON.parse(m[1]));if(l.length){finish(l);return;}}catch(e){}}
-          var out=[],seen={},re=/"videoId":"([\w-]{11})"[\s\S]{0,600}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g,mm;
-          while((mm=re.exec(html))&&out.length<30){if(seen[mm[1]])continue;seen[mm[1]]=1;var t=mm[2];try{t=JSON.parse('"'+t+'"');}catch(e){}out.push({id:mm[1],title:t,sub:""});}
+          var at=html.indexOf("ytInitialData");
+          if(at>=0){var bs=html.indexOf("{",at);if(bs>=0){var depth=0,inStr=false,esc=false,end=-1;for(var ci=bs;ci<html.length;ci++){var ch=html.charAt(ci);if(inStr){if(esc)esc=false;else if(ch==="\\")esc=true;else if(ch==='"')inStr=false;}else if(ch==='"')inStr=true;else if(ch==="{")depth++;else if(ch==="}"){depth--;if(depth===0){end=ci+1;break;}}}if(end>bs){try{var l=fkParseResults(JSON.parse(html.slice(bs,end)));if(l.length){finish(l);return;}}catch(e){}}}}
+          var out=[],seen={},re=/"(?:videoId|contentId)":"([\w-]{11})"[\s\S]{0,900}?"title":\{(?:"runs":\[\{"text":"((?:[^"\\]|\\.)*)"|"simpleText":"((?:[^"\\]|\\.)*)"|"content":"((?:[^"\\]|\\.)*)")/g,mm;
+          while((mm=re.exec(html))&&out.length<30){if(seen[mm[1]])continue;seen[mm[1]]=1;var t=mm[2]||mm[3]||mm[4]||"";try{t=JSON.parse('"'+t+'"');}catch(e){}out.push({id:mm[1],title:t,sub:""});}
           finish(out);
         }).catch(function(){finish([]);});
     }catch(e){finish([]);}
@@ -150,7 +154,7 @@ function fkSearchFallback(query,finish){
     var key="",ctx=null;
     try{key=(window.ytcfg&&window.ytcfg.get&&window.ytcfg.get("INNERTUBE_API_KEY"))||"";ctx=window.ytcfg&&window.ytcfg.get&&window.ytcfg.get("INNERTUBE_CONTEXT");}catch(e){}
     if(!ctx)ctx={client:{clientName:"TVHTML5",clientVersion:"7.20251230.00.00",hl:"id",gl:"ID"}};
-    fetch("https://www.youtube.com/youtubei/v1/search"+(key?("?key="+encodeURIComponent(key)):""),{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({context:ctx,query:query})})
+    fkFetchTimeout("https://www.youtube.com/youtubei/v1/search"+(key?("?key="+encodeURIComponent(key)):""),{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({context:ctx,query:query})},9000)
       .then(function(r){return r.json();})
       .then(function(j){var l=fkParseResults(j);if(l&&l.length)finish(l);else htmlFallback();})
       .catch(function(){htmlFallback();});
@@ -268,7 +272,7 @@ function fkRenderSearchbar(){
 function fkRenderQueue(){
   var q=document.getElementById("fk-queue"),now=document.getElementById("fk-now");if(!q)return;
   now.textContent=fkCurrent?("▶ Sekarang: "+fkCurrent.title):"Belum ada lagu diputar";
-  q.innerHTML="";
+  fkClear(q);
   if(!fkQueue.length){q.appendChild(fkEl("div","font-size:23px;color:#bdbdc9;line-height:1.5","Antrian kosong.\nPilih lagu lalu pencet ＋ Antri."));q.firstChild.style.whiteSpace="pre-line";}
   fkQueue.slice(0,3).forEach(function(song,i){
     var row=fkEl("div","display:flex;align-items:center;gap:10px;margin-bottom:10px");
@@ -280,7 +284,7 @@ function fkRenderQueue(){
 }
 function fkRenderResults(){
   var list=document.getElementById("fk-results");if(!list)return;
-  list.innerHTML="";
+  fkClear(list);
   if(!fkResults.length){list.appendChild(fkEl("div","font-size:25px;color:#bdbdc9;line-height:1.5;padding:12px","Tidak ada hasil. Coba kata lain."));return;}
   fkResults.slice(0,30).forEach(function(song,i){
     var row=fkEl("div","display:flex;align-items:center;gap:12px;margin-bottom:12px;width:49%;box-sizing:border-box");
@@ -305,7 +309,7 @@ function fkDoSearch(q){
   fkSearch(q,function(list){
     if(seq!==fkSeq)return;
     fkResults=list;
-    if(rt)rt.textContent="Hasil Karaoke"+(q?(" — "+q):"");
+    if(rt)rt.textContent="Hasil Karaoke"+(q?(" — "+q):"")+(list.length?(" ("+list.length+")"):"");
     fkRenderResults();
     if(fkOpen&&(!fkFocus||!document.contains(fkFocus)))fkSetFocus(fkFirstResult()||fkFocusables()[0]);
   });
