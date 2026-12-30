@@ -22,7 +22,7 @@ function fkSaveSearch(q){q=(q||"").trim();if(q.length<2)return;fkSearches=fkSear
 var fkFocusTouched=false,fkPendingResultFocus=false,fkLastAddedId=null,fkSwallowUntil=0;
 var fkKbOpen=false,fkQueueOpen=false; /* beranda seperti YouTube: keyboard + antrian = panel dibuka saat perlu */
 try{fkQueue=JSON.parse(window.localStorage.getItem("felozKaraokeQueue")||"[]")||[]}catch(e){fkQueue=[]}
-try{var fkSeenQ={};fkQueue=fkQueue.filter(function(q){if(!q||!q.id||fkSeenQ[q.id])return false;fkSeenQ[q.id]=1;return true;});}catch(e){}
+try{var fkSeenQ={};fkQueue=fkQueue.filter(function(q){if(!q||!/^[A-Za-z0-9_-]{11}$/.test(q.id||"")||fkSeenQ[q.id])return false;fkSeenQ[q.id]=1;return true;});}catch(e){}
 try{if(window.location.href.indexOf("watch")!==-1){var fkSaved=JSON.parse(window.localStorage.getItem("felozKaraokeCurrent")||"null");if(fkSaved&&fkSaved.id){fkCurrent=fkSaved;fkMode=true;}}}catch(e){}
 function fkSave(){try{window.localStorage.setItem("felozKaraokeQueue",JSON.stringify(fkQueue.slice(0,50)))}catch(e){}}
 try{fkHistory=JSON.parse(window.localStorage.getItem("felozKaraokeHistory")||"[]")||[]}catch(e){fkHistory=[]}
@@ -115,7 +115,7 @@ function fkTitleOf(o){
 function fkParseResults(root){
   var out=[],seen={},budget=120000;
   function push(id,title,sub,params,meta){
-    if(!id||id.length<6||seen[id]||!title)return;
+    if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id)||seen[id]||!title)return;
     seen[id]=1;out.push({id:id,title:title,sub:sub||"",params:params||"",dur:(meta&&meta.dur)||"",views:(meta&&meta.views)||"",age:(meta&&meta.age)||""});
   }
   function fkMetaOf(v){try{return{dur:fkTitleOf(v.lengthText),views:fkTitleOf(v.shortViewCountText||v.viewCountText),age:fkTitleOf(v.publishedTimeText)};}catch(e){return{};}}
@@ -131,8 +131,8 @@ function fkParseResults(root){
     if(!o||typeof o!=="object"||depth>24||out.length>=60||--budget<0)return;
     try{
       if(o.videoRenderer&&o.videoRenderer.videoId)push(o.videoRenderer.videoId,fkTitleOf(o.videoRenderer.title),fkTitleOf(o.videoRenderer.ownerText||o.videoRenderer.longBylineText),fkParamsOf(o.videoRenderer),fkMetaOf(o.videoRenderer));
-      if(o.tileRenderer&&o.tileRenderer.contentId&&o.tileRenderer.metadata)push(o.tileRenderer.contentId,fkTitleOf(o.tileRenderer.metadata.tileMetadataRenderer&&o.tileRenderer.metadata.tileMetadataRenderer.title),"",fkParamsOf(o.tileRenderer));
-      if(o.lockupViewModel&&o.lockupViewModel.contentId){
+      if(o.tileRenderer&&o.tileRenderer.contentId&&o.tileRenderer.metadata&&(!o.tileRenderer.contentType||/VIDEO/i.test(o.tileRenderer.contentType)))push(o.tileRenderer.contentId,fkTitleOf(o.tileRenderer.metadata.tileMetadataRenderer&&o.tileRenderer.metadata.tileMetadataRenderer.title),"",fkParamsOf(o.tileRenderer));
+      if(o.lockupViewModel&&o.lockupViewModel.contentId&&(!o.lockupViewModel.contentType||/VIDEO/i.test(o.lockupViewModel.contentType))){
         var m=o.lockupViewModel.metadata&&o.lockupViewModel.metadata.lockupMetadataViewModel;
         push(o.lockupViewModel.contentId,fkTitleOf(m&&m.title),"",fkParamsOf(o.lockupViewModel));
       }
@@ -490,7 +490,7 @@ function fkRenderResults(){
     var item=fkFocusable(fkEl("div","box-sizing:border-box;border-radius:16px"),fkView==="riwayat"?"hist-play":"play",i);
     var thumb=fkEl("div","position:relative;width:540px;height:304px;border-radius:16px;overflow:hidden;background:#222;box-shadow:0 14px 36px rgba(0,0,0,0.55)");
     var img=document.createElement("img");
-    img.src="https://i.ytimg.com/vi/"+song.id+"/hqdefault.jpg";
+    img.onload=function(){try{if(img.naturalWidth&&img.naturalWidth<200){var c=img;while(c&&!c.__fkAction)c=c.parentNode;if(c&&c.parentNode)c.parentNode.style.display="none";}}catch(e){}};img.src="https://i.ytimg.com/vi/"+song.id+"/hqdefault.jpg";
     img.style.cssText="width:540px;height:304px;border-radius:16px;object-fit:cover;display:block;background:#222";
     thumb.appendChild(img);
     if(song.dur)thumb.appendChild(fkEl("div","position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.85);color:#fff;font-size:21px;font-weight:700;padding:3px 10px;border-radius:7px",song.dur));
