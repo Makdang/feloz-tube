@@ -1420,59 +1420,141 @@ try{window.addEventListener("hashchange",fxTick);}catch(e){}
 fxTick();
 })();
 
-/* ===== Feloz Tube v7.28: logo bawaan YouTube/Music disembunyikan =====
-   Hanya logo PNG transparan Feloz Tube di kanan atas, tanpa kotak
-   hitam/frame. Yang lain tidak diganggu. */
+/* ===== Feloz Tube v7.29: logo tidak dobel =====
+   Beranda: hanya logo PNG transparan Feloz Tube kanan atas,
+   logo/tulisan Music bawaan disembunyikan berdasarkan bounding
+   box nyata zona kanan atas + penelusuran shadow DOM.
+   Layar Music bawaan: hanya logo Music yang tampil, logo
+   Feloz Tube disembunyikan dan logo bawaan dipulihkan.
+   Putar video/Shorts/Karaoke: tidak ada logo.
+   Tanpa kotak hitam/frame; yang lain tidak diganggu. */
 ;(function(){
 "use strict";
-function lgStyle(){
-  if(document.getElementById("feloz-logo-bawaan-style"))return;
+try{ window.__felozLogoV729 = "logo-tidak-dobel-v729"; }catch(e){}
+function lgPlayRoute(){
+  try{ return /([#\/](watch|shorts|reel)([?&#\/]|$)|FEshorts)/.test(window.location.href); }
+  catch(e){ return false; }
+}
+function lgMusicRoute(){
   try{
-    var st=document.createElement("style");st.id="feloz-logo-bawaan-style";
-    st.textContent=
-      "ytlr-masthead yt-logo,ytlr-masthead ytd-logo,ytlr-masthead [class*='logo'],ytlr-masthead [class*='Logo'],"+
-      "yt-logo,ytd-logo,.ytlr-logo,#yt-logo,[aria-label='YouTube'],[aria-label='YouTube Music']"+
-      "{display:none !important;visibility:hidden !important;opacity:0 !important;}";
-    (document.head||document.documentElement).appendChild(st);
+    var h=(window.location.hash||"")+" "+(window.location.href||"");
+    if(lgPlayRoute())return false;
+    return /FEmusic|music|musik/i.test(h);
+  }catch(e){ return false; }
+}
+function lgStyle(music){
+  try{
+    var st=document.getElementById("feloz-logo-bawaan-style");
+    if(!st){
+      st=document.createElement("style");st.id="feloz-logo-bawaan-style";
+      st.textContent=
+        "ytlr-masthead yt-logo,ytlr-masthead ytd-logo,ytlr-masthead [class*='logo'],ytlr-masthead [class*='Logo'],"+
+        "yt-logo,ytd-logo,.ytlr-logo,#yt-logo,[aria-label='YouTube'],[aria-label='YouTube Music']"+
+        "{display:none !important;visibility:hidden !important;opacity:0 !important;}";
+      (document.head||document.documentElement).appendChild(st);
+    }
+    st.disabled=!!music;
   }catch(e){}
 }
-function lgHideEl(el){
-  try{
-    var cur=el;
-    for(var i=0;i<5&&cur&&cur!==document.body;i++){
-      var r=cur.getBoundingClientRect();
-      if(r.width>760||r.height>220)break;
-      cur.style.setProperty("display","none","important");
-      cur.style.setProperty("visibility","hidden","important");
-      cur.style.setProperty("opacity","0","important");
-      cur=cur.parentElement;
-      if(cur&&cur.tagName&&/MASTHEAD/.test(cur.tagName))break;
+function lgCollect(){
+  var out=[],seen=[];
+  function walk(root){
+    if(!root||seen.indexOf(root)>=0)return;
+    seen.push(root);
+    var els=[];
+    try{els=root.querySelectorAll?root.querySelectorAll("*"):[];}catch(e){}
+    for(var i=0;i<els.length;i++){
+      out.push(els[i]);
+      try{if(els[i].shadowRoot)walk(els[i].shadowRoot);}catch(e){}
     }
+  }
+  walk(document);
+  return out;
+}
+function lgMarkHide(el){
+  try{
+    el.setAttribute("data-feloz-hidden-logo","1");
+    el.style.setProperty("display","none","important");
+    el.style.setProperty("visibility","hidden","important");
+    el.style.setProperty("opacity","0","important");
   }catch(e){}
+}
+function lgRestore(all){
+  for(var i=0;i<all.length;i++){
+    var e=all[i];
+    try{
+      if(e.getAttribute&&e.getAttribute("data-feloz-hidden-logo")==="1"){
+        e.removeAttribute("data-feloz-hidden-logo");
+        e.style.removeProperty("display");
+        e.style.removeProperty("visibility");
+        e.style.removeProperty("opacity");
+      }
+      if(e.getAttribute&&e.getAttribute("data-feloz-hidden-bg")==="1"){
+        e.removeAttribute("data-feloz-hidden-bg");
+        e.style.removeProperty("background-image");
+      }
+    }catch(err){}
+  }
 }
 function lgTick(){
   try{
-    lgStyle();
+    var music=lgMusicRoute();
+    var play=lgPlayRoute();
+    lgStyle(music);
+    var feloz=document.getElementById("feloz-logo-kanan");
+    if(feloz){
+      feloz.style.setProperty("background","transparent","important");
+      feloz.style.setProperty("background-color","transparent","important");
+      feloz.style.setProperty("background-image","none","important");
+      feloz.style.setProperty("border","none","important");
+      feloz.style.setProperty("box-shadow","none","important");
+      if(music||play)feloz.style.setProperty("display","none","important");
+      else feloz.style.setProperty("display","block","important");
+    }
+    var all=lgCollect();
+    if(music){ lgRestore(all); return; }
     var W=window.innerWidth||1920;
-    var all=document.querySelectorAll("body *");
     for(var i=0;i<all.length;i++){
       var e=all[i];
       if(!e||e.id==="feloz-logo-kanan"||e.id==="feloz-sambutan")continue;
-      if(e.closest&&e.closest("#feloz-logo-kanan,#feloz-sambutan,#feloz-wallpaper-picker,#fk-root"))continue;
+      try{
+        if(e.closest&&e.closest("#feloz-logo-kanan,#feloz-sambutan,#feloz-wallpaper-picker,#fk-root,#feloz-karaoke-mode"))continue;
+      }catch(err){}
       var r;
-      try{r=e.getBoundingClientRect();}catch(err){continue;}
-      if(r.top<-10||r.top>175||r.right<W*0.66||r.width<24||r.width>620||r.height<16||r.height>170)continue;
-      var tx=(e.textContent||"").replace(/\s+/g," ").trim();
-      var lab=((e.getAttribute&&((e.getAttribute("aria-label")||"")+" "+(e.getAttribute("title")||"")))||"");
+      try{r=e.getBoundingClientRect();}catch(err2){continue;}
+      if(!r||r.width<18||r.height<12)continue;
+      /* Zona nyata logo bawaan di screenshot B860H V1 1920x1080:
+         Music sekitar x1680-1860 y70-130. Zona dibuat longgar
+         kanan atas, di atas sambutan (top 186). */
+      var inZone=(r.left>W*0.76&&r.top>-12&&r.top<168&&r.bottom<196&&r.width<=560&&r.height<=190);
+      var tx="";
+      try{tx=(e.textContent||"").replace(/\s+/g," ").trim();}catch(err3){}
+      var lab="";
+      try{lab=((e.getAttribute("aria-label")||"")+" "+(e.getAttribute("title")||"")+" "+(e.getAttribute("alt")||""));}catch(err4){}
       var tag=(e.tagName||"").toUpperCase();
       var cls=(typeof e.className==="string"?e.className:"");
-      if(/^(YouTube|Music|YouTube Music)$/.test(tx)||/youtube|music/i.test(lab)||/logo/i.test(cls)||tag==="SVG"||tag==="USE"||tag==="YT-LOGO"||tag==="YTD-LOGO"){
-        lgHideEl(e);
+      var named=/^(YouTube|Music|YouTube Music)$/.test(tx)||/youtube|music/i.test(lab)||/logo/i.test(cls)||tag==="YT-LOGO"||tag==="YTD-LOGO"||tag==="YTLR-LOGO";
+      if(inZone&&(named||r.width<=360)){
+        lgMarkHide(e);
+        continue;
+      }
+      /* Logo bisa berupa background sprite pada wadah yang lebih
+         besar: hapus background-nya saja, jangan sembunyikan
+         wadah/masthead dan jangan tutup kotak hitam. */
+      if(r.left<W&&r.right>W*0.76&&r.top>-12&&r.top<168&&r.height<=230&&r.width>360){
+        try{
+          var bg=window.getComputedStyle?window.getComputedStyle(e).backgroundImage:"";
+          if(bg&&bg!=="none"&&/logo|music|youtube|sprite/i.test(bg)){
+            e.setAttribute("data-feloz-hidden-bg","1");
+            e.style.setProperty("background-image","none","important");
+          }
+        }catch(err5){}
       }
     }
   }catch(e){}
 }
-setInterval(lgTick,200);
+setInterval(lgTick,150);
 try{new MutationObserver(lgTick).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+try{window.addEventListener("hashchange",lgTick);}catch(e){}
 lgTick();
 })();
