@@ -1388,7 +1388,7 @@ function fxTick(){
     if(!fx||!document.contains(fx)){
       fx=document.createElement("div");
       fx.id="feloz-fokus-merah";
-      fx.style.cssText="position:fixed;z-index:2147483646;pointer-events:none;border:7px solid #ff2a1e;border-radius:18px;box-shadow:0 0 0 3px rgba(255,42,30,0.35),0 0 34px rgba(255,32,18,0.75);box-sizing:border-box;display:none;background:transparent";
+      fx.style.cssText="position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;border:6px solid #ff2a1e;border-radius:18px;box-shadow:0 0 0 3px rgba(255,42,30,0.35),0 0 34px rgba(255,32,18,0.75),0 18px 40px rgba(0,0,0,0.55);box-sizing:border-box;display:none;background:transparent;will-change:transform,width,height;transition:transform 210ms cubic-bezier(0.22,0.61,0.21,1),width 210ms cubic-bezier(0.22,0.61,0.21,1),height 210ms cubic-bezier(0.22,0.61,0.21,1),opacity 120ms ease";
       host.appendChild(fx);
     }
     var ov=fxOverlay();
@@ -1408,19 +1408,41 @@ function fxTick(){
       }
     }catch(e){}
     var r=target.getBoundingClientRect();
-    fx.style.left=(r.left-3)+"px";
-    fx.style.top=(r.top-3)+"px";
+    /* v7.30 animasi halus ala YouTube original: bingkai bergerak
+       dengan transform+transisi, bukan melompat tiap 50ms. */
+    if(window.__fxPrevEl&&window.__fxPrevEl!==el){
+      try{window.__fxPrevEl.style.transform="";window.__fxPrevEl.style.zIndex="";}catch(e2){}
+    }
+    window.__fxPrevEl=el;
+    try{
+      var isGuide=/GUIDE/.test((el.tagName||"").toUpperCase())||r.width<240;
+      el.style.transition="transform 210ms cubic-bezier(0.22,0.61,0.21,1),box-shadow 210ms ease,background 210ms ease";
+      el.style.transformOrigin="center center";
+      el.style.transform=isGuide?"translateX(5px) scale(1.06)":"scale(1.035)";
+      el.style.zIndex="5";
+    }catch(e3){}
+    var wasHidden=(fx.style.display!=="block");
+    if(wasHidden)fx.style.transition="none";
+    fx.style.transform="translate3d("+(r.left-3)+"px,"+(r.top-3)+"px,0)";
     fx.style.width=(r.width+6)+"px";
     fx.style.height=(r.height+6)+"px";
     fx.style.display="block";
+    if(wasHidden){try{void fx.offsetWidth;}catch(e4){}
+      fx.style.transition="transform 210ms cubic-bezier(0.22,0.61,0.21,1),width 210ms cubic-bezier(0.22,0.61,0.21,1),height 210ms cubic-bezier(0.22,0.61,0.21,1),opacity 120ms ease";}
   }catch(e){}
 }
-setInterval(fxTick,50);
+setInterval(fxTick,120);
+var fxUntil=0,fxRafOn=false;
+function fxLoop(){fxTick();if(Date.now()<fxUntil){requestAnimationFrame(fxLoop);}else{fxRafOn=false;}}
+try{window.addEventListener("keydown",function(ev){
+  var c=ev.keyCode||ev.which;
+  if(c>=37&&c<=40){fxUntil=Date.now()+420;if(!fxRafOn){fxRafOn=true;requestAnimationFrame(fxLoop);}}
+},true);}catch(e){}
 try{window.addEventListener("hashchange",fxTick);}catch(e){}
 fxTick();
 })();
 
-/* ===== Feloz Tube v7.29: logo tidak dobel =====
+/* ===== Feloz Tube v7.30: animasi geser halus + logo tidak dobel =====
    Beranda: hanya logo PNG transparan Feloz Tube kanan atas,
    logo/tulisan Music bawaan disembunyikan berdasarkan bounding
    box nyata zona kanan atas + penelusuran shadow DOM.
