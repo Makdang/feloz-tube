@@ -282,7 +282,7 @@ function fkToastGlobal(msg){
   try{
     var host=document.body||document.documentElement;if(!host)return;
     var old=document.getElementById("feloz-karaoke-toast");if(old&&old.parentNode)old.parentNode.removeChild(old);
-    var t=fkEl("div","position:fixed;top:132px;right:64px;max-width:760px;background:rgba(18,18,18,0.94);color:#fff;font-family:Roboto,Arial,sans-serif;font-size:26px;font-weight:600;line-height:1.3;padding:14px 22px;border-radius:16px;border-left:6px solid #d6006d;box-shadow:0 8px 28px rgba(0,0,0,0.55);z-index:2147483647;pointer-events:none",msg);
+    var t=fkEl("div","position:fixed;top:132px;right:64px;max-width:760px;background:rgba(18,18,18,0.94);color:#fff;font-family:Roboto,Arial,sans-serif;font-size:26px;font-weight:600;line-height:1.3;padding:14px 22px;border-radius:16px;border-left:6px solid #e62117;box-shadow:0 8px 28px rgba(0,0,0,0.55);z-index:2147483647;pointer-events:none",msg);
     t.id="feloz-karaoke-toast";host.appendChild(t);
     setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},4500);
   }catch(e){}
@@ -294,7 +294,7 @@ function fkSyncWallpaper(){
     var st=document.getElementById("fk-stage");if(!st)return;
     var bg=window.__felozWallpaperBg||"";
     if(bg){st.style.backgroundColor="#0f0f0f";st.style.backgroundImage=bg;st.style.backgroundSize="cover";st.style.backgroundPosition="center";st.style.backgroundRepeat="no-repeat";}
-    else{st.style.backgroundImage="";st.style.background="linear-gradient(180deg,#161616 0%,#0f0f0f 55%,#1a0512 100%)";}
+    else{st.style.backgroundImage="";st.style.background="linear-gradient(180deg,#161616 0%,#0f0f0f 55%,#1a0505 100%)";}
   }catch(e){}
 }
 function fkFocusAction(action){
@@ -370,7 +370,7 @@ function fkBuild(){
   var host=document.body||document.documentElement;
   fkRoot=fkEl("div","position:fixed;left:0;top:0;right:0;bottom:0;background:#0f0f0f;z-index:2147483647;font-family:Roboto,Arial,sans-serif;color:#fff;overflow:hidden");
   fkRoot.id="feloz-karaoke-mode";
-  var stage=fkEl("div","position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:linear-gradient(180deg,#161616 0%,#0f0f0f 55%,#1a0512 100%)");
+  var stage=fkEl("div","position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:linear-gradient(180deg,#161616 0%,#0f0f0f 55%,#1a0505 100%)");
   stage.id="fk-stage";fkRoot.appendChild(stage);
   function scale(){try{var s=Math.min(window.innerWidth/1920,window.innerHeight/1080);
     stage.style.transform="translate("+Math.max(0,(window.innerWidth-1920*s)/2)+"px,"+Math.max(0,(window.innerHeight-1080*s)/2)+"px) scale("+s+")";}catch(e){}}
@@ -403,7 +403,7 @@ function fkBuild(){
   /* judul + chip Hasil/Riwayat */
   var rhead=fkEl("div","position:absolute;left:156px;top:126px;display:flex;align-items:center;gap:14px");
   var rtitle=fkEl("div","font-size:36px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,0.8);margin-right:10px","Direkomendasikan Karaoke");rtitle.id="fk-result-title";rhead.appendChild(rtitle);
-  var chipHasil=fkFocusable(fkEl("div","font-size:23px;font-weight:800;padding:10px 24px;border-radius:999px;background:#fff;color:#a10052;white-space:nowrap","Hasil"),"view-hasil");chipHasil.id="fk-chip-hasil";rhead.appendChild(chipHasil);
+  var chipHasil=fkFocusable(fkEl("div","font-size:23px;font-weight:800;padding:10px 24px;border-radius:999px;background:#fff;color:#8f0f0f;white-space:nowrap","Hasil"),"view-hasil");chipHasil.id="fk-chip-hasil";rhead.appendChild(chipHasil);
   var chipRiwayat=fkFocusable(fkEl("div","font-size:23px;font-weight:800;padding:10px 24px;border-radius:999px;background:rgba(255,255,255,0.16);white-space:nowrap","↺ Riwayat Karaoke"),"view-riwayat");chipRiwayat.id="fk-chip-riwayat";rhead.appendChild(chipRiwayat);
   var chipClearH=fkFocusable(fkEl("div","font-size:23px;font-weight:700;padding:10px 24px;border-radius:999px;background:rgba(255,255,255,0.16);white-space:nowrap;display:none","Kosongkan Riwayat"),"clear-history");chipClearH.id="fk-chip-clear-history";rhead.appendChild(chipClearH);
   rhead.id="fk-rhead";stage.appendChild(rhead);
@@ -427,15 +427,15 @@ function fkBuild(){
   var qp=fkEl("div","position:absolute;right:0;top:0;width:600px;height:1080px;background:rgba(12,12,16,0.97);border-left:2px solid rgba(255,255,255,0.16);padding:28px;box-sizing:border-box;display:none;flex-direction:column;box-shadow:-24px 0 70px rgba(0,0,0,0.65)");
   qp.id="fk-queuepanel";
   var qtitle=fkEl("div","font-size:34px;font-weight:800;margin-bottom:6px","Antrian Lagu");qtitle.id="fk-queue-title";qp.appendChild(qtitle);
-  var now=fkEl("div","font-size:22px;color:#ff7ac0;min-height:58px;line-height:1.3;margin-bottom:12px","");now.id="fk-now";qp.appendChild(now);
+  var now=fkEl("div","font-size:22px;color:#ff6b5e;min-height:58px;line-height:1.3;margin-bottom:12px","");now.id="fk-now";qp.appendChild(now);
   var qlist=fkEl("div","flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 6px 2px 2px");qlist.id="fk-queue";qp.appendChild(qlist);
   var qbtns=fkEl("div","display:flex;gap:12px;margin-top:14px");
-  qbtns.appendChild(fkFocusable(fkEl("div","flex:1;text-align:center;font-size:24px;font-weight:700;padding:16px 6px;border-radius:14px;background:#d6006d","▶▶ Berikutnya"),"next"));
+  qbtns.appendChild(fkFocusable(fkEl("div","flex:1;text-align:center;font-size:24px;font-weight:700;padding:16px 6px;border-radius:14px;background:#e62117","▶▶ Berikutnya"),"next"));
   qbtns.appendChild(fkFocusable(fkEl("div","flex:1;text-align:center;font-size:24px;font-weight:700;padding:16px 6px;border-radius:14px;background:rgba(255,255,255,0.14)","Kosongkan"),"clear-queue"));
   qbtns.appendChild(fkFocusable(fkEl("div","flex:1;text-align:center;font-size:24px;font-weight:700;padding:16px 6px;border-radius:14px;background:rgba(255,255,255,0.14)","Tutup"),"close-queue"));
   qp.appendChild(qbtns);stage.appendChild(qp);
 
-  var toast=fkEl("div","position:absolute;right:64px;top:104px;max-width:760px;background:#fff;color:#a10052;font-size:26px;font-weight:800;padding:15px 30px;border-radius:999px;display:none;box-shadow:0 10px 34px rgba(0,0,0,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5");toast.id="fk-toast";stage.appendChild(toast);
+  var toast=fkEl("div","position:absolute;right:64px;top:104px;max-width:760px;background:#fff;color:#8f0f0f;font-size:26px;font-weight:800;padding:15px 30px;border-radius:999px;display:none;box-shadow:0 10px 34px rgba(0,0,0,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5");toast.id="fk-toast";stage.appendChild(toast);
   fkRoot.style.display="none";
   host.appendChild(fkRoot);
   fkSyncWallpaper();
@@ -464,7 +464,7 @@ function fkSyncAddButtons(){
       var s=fkResults[btns[i].__fkData],on=!!(s&&queued[s.id]);
       btns[i].textContent=on?"✓ Di Antri":"＋ Antri";
       btns[i].style.whiteSpace="pre-line";
-      btns[i].style.background=on?"#d6006d":"rgba(214,0,109,0.28)";
+      btns[i].style.background=on?"#e62117":"rgba(214,0,109,0.28)";
     }
   }catch(e){}
 }
@@ -500,8 +500,8 @@ function fkRenderQueue(scrollToLast){
 }
 function fkSyncViewChips(){
   var h=document.getElementById("fk-chip-hasil"),r=document.getElementById("fk-chip-riwayat"),c=document.getElementById("fk-chip-clear-history"),rt=document.getElementById("fk-result-title");
-  if(h){h.style.background=fkView==="hasil"?"#fff":"rgba(255,255,255,0.14)";h.style.color=fkView==="hasil"?"#a10052":"#fff";}
-  if(r){r.style.background=fkView==="riwayat"?"#fff":"rgba(255,255,255,0.14)";r.style.color=fkView==="riwayat"?"#a10052":"#fff";r.textContent="↺ Riwayat Karaoke ("+fkHistory.length+")";}
+  if(h){h.style.background=fkView==="hasil"?"#fff":"rgba(255,255,255,0.14)";h.style.color=fkView==="hasil"?"#8f0f0f":"#fff";}
+  if(r){r.style.background=fkView==="riwayat"?"#fff":"rgba(255,255,255,0.14)";r.style.color=fkView==="riwayat"?"#8f0f0f":"#fff";r.textContent="↺ Riwayat Karaoke ("+fkHistory.length+")";}
   if(c)c.style.display=fkView==="riwayat"&&fkHistory.length?"block":"none";
   if(rt&&fkView==="riwayat")rt.textContent="Riwayat Karaoke";
   if(rt&&fkView==="hasil"&&rt.textContent==="Riwayat Karaoke")rt.textContent="Direkomendasikan Karaoke";
@@ -529,7 +529,7 @@ function fkRenderResults(){
     card.appendChild(item);
     var btnRow=fkEl("div","display:flex;gap:10px;margin-top:10px");
     var inQ=fkQueue.some(function(qs){return qs.id===song.id;});
-    btnRow.appendChild(fkFocusable(fkEl("div","font-size:22px;font-weight:800;padding:9px 22px;border-radius:999px;background:"+(inQ?"#d6006d":"rgba(214,0,109,0.42)"),inQ?"✓ Di Antri":"＋ Antri"),fkView==="riwayat"?"hist-add-queue":"add-queue",i));
+    btnRow.appendChild(fkFocusable(fkEl("div","font-size:22px;font-weight:800;padding:9px 22px;border-radius:999px;background:"+(inQ?"#e62117":"rgba(214,0,109,0.42)"),inQ?"✓ Di Antri":"＋ Antri"),fkView==="riwayat"?"hist-add-queue":"add-queue",i));
     if(fkView==="riwayat"){
       btnRow.appendChild(fkFocusable(fkEl("div","font-size:22px;font-weight:800;padding:9px 20px;border-radius:999px;background:rgba(255,255,255,0.16)","✕ Hapus"),"hist-del",i));
     }
@@ -581,7 +581,7 @@ function fkSetFocus(el){
   if(fkFocus){fkFocus.style.outline="";fkFocus.style.outlineOffset="";fkFocus.style.transform="";fkFocus.style.boxShadow="";}
   fkFocus=el;
   el.style.outline="5px solid #ffffff";el.style.outlineOffset="2px";
-  el.style.boxShadow="0 0 0 9px #d6006d, 0 12px 30px rgba(0,0,0,0.55)";
+  el.style.boxShadow="0 0 0 9px #e62117, 0 12px 30px rgba(0,0,0,0.55)";
   try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){try{el.scrollIntoView(false);}catch(e2){}}
 }
 function fkMove(dir){
@@ -1000,6 +1000,312 @@ document.addEventListener("click", function(ev){
   try{
     var el = wpEntryEl();
     if (el && ev.target && (ev.target === el || el.contains(ev.target))){ ev.preventDefault(); ev.stopPropagation(); wpShow(); }
+  }catch(e){}
+}, true);
+})();
+
+/* ===== Feloz Tube v7.26: TEMA B BIOSKOP MERAH + TOMBOL KELUAR =====
+   Pilihan user 2026-12-31: "Pilih B Bioskop Merah".
+   - Latar hitam-merah bioskop, cahaya tirai merah halus di tepi,
+     sidebar gelap, menu Karaoke merah menonjol, kartu video gelap
+     membulat, fokus merah menyala jelas.
+   - Fitur Wallpaper TETAP LENGKAP: menu Wallpaper, Tanpa Wallpaper
+     + 11 gambar user, pratinjau fokus, OK pakai+simpan, Back batal.
+     Tema B adalah tampilan dasar saat Tanpa Wallpaper; wallpaper
+     pilihan user mengubah semua background dan TIDAK ditimpa tema
+     (tirai tema sembunyi saat wallpaper dipakai, pilihan tersimpan
+     di localStorage tidak disentuh).
+   - Keluar: menu "Keluar" di sidebar sesudah Pengaturan (dialog
+     Batal/Keluar), dan tombol Back remote di Beranda/root langsung
+     keluar aplikasi ke launcher. Back saat putar video/Shorts/
+     Karaoke, pencarian, Mode Karaoke, Wallpaper, panel lain tetap
+     kembali satu langkah seperti biasa.
+   - Jalur youtube.com/tv/Cobalt, 2 mode, pencarian Karaoke foto,
+     logo, sambutan: tidak diubah. */
+;(function(){
+"use strict";
+try{ window.__felozTemaB = "bioskop-merah-v726"; }catch(e){}
+
+function tbPlayRoute(){
+  try{ return /([#\/](watch|shorts|reel)([?&#\/]|$)|FEshorts)/.test(window.location.href); }
+  catch(e){ return false; }
+}
+function tbRootRoute(){
+  try{
+    var h = window.location.hash || "";
+    if (tbPlayRoute()) return false;
+    if (/search|FEsearch|settings|FEsettings|account|FEaccount|history|FEhistory|subscriptions|FEsubscriptions|library|FElibrary|playlist|FEplaylist|channel|FEchannel/i.test(h)) return false;
+    return h === "" || h === "#/" || h === "#" ||
+           h.indexOf("FEwhat_to_watch") >= 0 ||
+           /^#\/browse\/?$/.test(h) || /^#\/home\/?$/.test(h);
+  }catch(e){ return false; }
+}
+function tbOverlayOpen(){
+  try{
+    if (window.__felozWallpaperOpen) return true;
+    var k = document.getElementById("feloz-karaoke-mode");
+    if (k && k.style.display !== "none" && document.contains(k)) return true;
+    var p = document.getElementById("feloz-wallpaper-picker");
+    if (p && p.style.display !== "none" && document.contains(p)) return true;
+  }catch(e){}
+  return false;
+}
+
+/* ---------- 1) CSS tema Bioskop Merah ---------- */
+function tbStyle(){
+  if (document.getElementById("feloz-tema-b-style")) return;
+  try{
+    var st = document.createElement("style");
+    st.id = "feloz-tema-b-style";
+    st.textContent =
+      /* dasar bioskop hanya saat TANPA wallpaper pilihan user */
+      "body:not(.feloz-wp-on){background:radial-gradient(120% 90% at 50% 0%,#3d0505 0%,#1a0202 45%,#050505 100%) !important;}" +
+      "html:not(.feloz-wp-on){background:#050505 !important;}" +
+      ":root{--yt-spec-base-background:#0d0202;--yt-spec-general-background-a:#140303;--yt-spec-general-background-b:#1c0404;--yt-spec-raised-background:#200505;--yt-spec-menu-background:#180303;}" +
+      /* sidebar gelap merah */
+      "ytlr-guide-response,ytlr-guide,yt-guide{background:linear-gradient(90deg,rgba(46,2,2,0.96) 0%,rgba(18,1,1,0.92) 78%,rgba(18,1,1,0.55) 100%) !important;border-right:1px solid rgba(255,64,48,0.28) !important;}" +
+      "ytlr-guide-entry-renderer,yt-guide-entry-renderer{border-radius:14px !important;}" +
+      "ytlr-guide-entry-renderer.zylon-focus,yt-guide-entry-renderer.zylon-focus," +
+      "ytlr-guide-entry-renderer[focused],yt-guide-entry-renderer[focused]," +
+      "ytlr-guide-entry-renderer:focus,yt-guide-entry-renderer:focus{" +
+      "background:linear-gradient(90deg,#c40f0f 0%,#7a0505 100%) !important;" +
+      "box-shadow:0 0 0 3px #ff3524,0 0 26px rgba(255,32,18,0.65) !important;border-radius:14px !important;}" +
+      /* menu Karaoke + Keluar merah menonjol */
+      ".feloz-menu-merah{background:linear-gradient(90deg,rgba(164,8,8,0.88) 0%,rgba(92,3,3,0.72) 100%) !important;border-radius:14px !important;box-shadow:inset 0 0 0 1px rgba(255,96,80,0.45) !important;}" +
+      ".feloz-menu-keluar{background:linear-gradient(90deg,rgba(70,4,4,0.9) 0%,rgba(34,2,2,0.75) 100%) !important;border-radius:14px !important;box-shadow:inset 0 0 0 1px rgba(255,64,48,0.4) !important;}" +
+      /* kartu video gelap membulat + fokus merah menyala */
+      "ytlr-rich-item-renderer,ytlr-video-renderer,ytlr-grid-video-renderer,ytlr-compact-video-renderer{border-radius:18px !important;}" +
+      "ytlr-rich-item-renderer img,ytlr-video-renderer img,ytlr-grid-video-renderer img,ytlr-compact-video-renderer img," +
+      "ytlr-thumbnail,yt-thumbnail{border-radius:16px !important;}" +
+      "ytlr-rich-item-renderer.zylon-focus,ytlr-video-renderer.zylon-focus,ytlr-grid-video-renderer.zylon-focus,ytlr-compact-video-renderer.zylon-focus," +
+      "ytlr-rich-item-renderer[focused],ytlr-video-renderer[focused],ytlr-grid-video-renderer[focused],ytlr-compact-video-renderer[focused]{" +
+      "outline:4px solid #ff2a1e !important;outline-offset:3px !important;border-radius:18px !important;" +
+      "box-shadow:0 0 0 4px rgba(255,42,30,0.35),0 0 34px rgba(255,32,18,0.7),0 16px 36px rgba(0,0,0,0.6) !important;" +
+      "background:linear-gradient(180deg,rgba(64,4,4,0.92),rgba(20,2,2,0.96)) !important;}" +
+      /* judul rak aksen merah */
+      "ytlr-shelf-renderer [class*='title'],ytlr-rich-shelf-renderer [class*='title']{text-shadow:0 2px 14px rgba(255,32,18,0.35) !important;}" +
+      /* pil/chip terpilih merah */
+      "[class*='chip'][class*='selected'],[class*='chip'][aria-selected='true']{background:#c40f0f !important;color:#ffffff !important;box-shadow:0 0 18px rgba(255,32,18,0.55) !important;}" +
+      /* kotak logo menyatu latar bioskop; gambar wallpaper inline tetap di atas warna ini */
+      "#feloz-logo-kanan{background-color:#140202 !important;}" +
+      "#feloz-sambutan{border-left-color:#ff2a1e !important;background:rgba(26,2,2,0.95) !important;}" +
+      /* Mode Karaoke ikut merah bioskop (aksen magenta sudah diganti merah) */
+      "#feloz-karaoke-mode{background:#0d0202 !important;}" +
+      "#feloz-wallpaper-picker{background:rgba(16,1,1,0.9) !important;}";
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+}
+
+/* ---------- 2) Tirai merah halus di tepi (sembunyi saat putar & saat wallpaper dipakai) ---------- */
+var tbCurtainL = null, tbCurtainR = null;
+function tbCurtain(side){
+  var d = document.createElement("div");
+  d.id = "feloz-tema-b-tirai-" + side;
+  var grad = "repeating-linear-gradient(90deg,rgba(120,4,4,0.5) 0px,rgba(60,1,1,0.28) 14px,rgba(150,6,6,0.42) 28px,rgba(40,0,0,0.18) 42px)";
+  d.style.cssText = "position:fixed;top:0;bottom:0;width:110px;z-index:2147483640;pointer-events:none;" +
+    (side === "kiri" ? "left:0;" : "right:0;") +
+    "background:" + grad + ";" +
+    "-webkit-mask-image:linear-gradient(" + (side === "kiri" ? "90deg" : "270deg") + ",rgba(0,0,0,1) 0%,rgba(0,0,0,0) 100%);" +
+    "mask-image:linear-gradient(" + (side === "kiri" ? "90deg" : "270deg") + ",rgba(0,0,0,1) 0%,rgba(0,0,0,0) 100%);";
+  return d;
+}
+function tbTick(){
+  try{
+    tbStyle();
+    var host = document.body || document.documentElement;
+    if (!host) return;
+    if (!tbCurtainL || !document.contains(tbCurtainL)){ tbCurtainL = tbCurtain("kiri"); host.appendChild(tbCurtainL); }
+    if (!tbCurtainR || !document.contains(tbCurtainR)){ tbCurtainR = tbCurtain("kanan"); host.appendChild(tbCurtainR); }
+    var wpOn = document.body && document.body.classList && document.body.classList.contains("feloz-wp-on");
+    var show = !tbPlayRoute() && !wpOn && !tbOverlayOpen();
+    tbCurtainL.style.display = show ? "block" : "none";
+    tbCurtainR.style.display = show ? "block" : "none";
+    /* tandai menu Karaoke/Keluar supaya merah menonjol */
+    var entries = document.querySelectorAll("ytlr-guide-entry-renderer,yt-guide-entry-renderer");
+    for (var i = 0; i < entries.length; i++){
+      var tx = (entries[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (tx === "Karaoke" && entries[i].classList) entries[i].classList.add("feloz-menu-merah");
+      if (tx === "Keluar" && entries[i].classList) entries[i].classList.add("feloz-menu-keluar");
+    }
+  }catch(e){}
+}
+setInterval(tbTick, 500);
+try{ window.addEventListener("hashchange", tbTick); window.addEventListener("popstate", tbTick); }catch(e){}
+tbTick();
+
+/* ---------- 3) Sisipkan menu Keluar sesudah Pengaturan ---------- */
+try{
+  var tbPrevParse = JSON.parse;
+  JSON.parse = function(){
+    var r = tbPrevParse.apply(this, arguments);
+    try{
+      if (r && Array.isArray(r.items)){
+        var sections = [];
+        for (var i = 0; i < r.items.length; i++){
+          var sec = r.items[i] && r.items[i].guideSectionRenderer;
+          if (sec && Array.isArray(sec.items)) sections.push(sec.items);
+        }
+        if (sections.length){
+          var sudahAda = false, setelanDi = null, setelanIdx = -1, wallpaperDi = null, wallpaperIdx = -1, terakhirDi = null;
+          sections.forEach(function(items){
+            if (items.length) terakhirDi = items;
+            items.forEach(function(it, j){
+              var t = it && it.guideEntryRenderer && it.guideEntryRenderer.formattedTitle && it.guideEntryRenderer.formattedTitle.simpleText;
+              if (t === "Keluar") sudahAda = true;
+              if (t === "Setelan" || t === "Settings" || t === "Pengaturan"){ setelanDi = items; setelanIdx = j; }
+              if (t === "Wallpaper"){ wallpaperDi = items; wallpaperIdx = j; }
+            });
+          });
+          if (!sudahAda){
+            var entry = {guideEntryRenderer:{navigationEndpoint:{browseEndpoint:{browseId:"FEwhat_to_watch"}},trackingParams:null,formattedTitle:{simpleText:"Keluar"},icon:{iconType:"EXIT_TO_APP"}}};
+            if (wallpaperDi) wallpaperDi.splice(wallpaperIdx + 1, 0, entry);
+            else if (setelanDi) setelanDi.splice(setelanIdx + 1, 0, entry);
+            else if (terakhirDi) terakhirDi.push(entry);
+          }
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- 4) Keluar benar-benar menutup aplikasi ---------- */
+var tbConfirmOpen = false, tbConfirmFocus = 0, tbConfirmRoot = null, tbConfirmBtns = [];
+function tbDoExit(){
+  try{ window.__felozKeluar = 1; }catch(e){}
+  /* Cobalt: window.close() meminta aplikasi berhenti; gate native
+     di belakangnya juga menutup task begitu Cobalt selesai, jadi
+     kembali ke launcher box dan tidak membuka lagi sendiri. */
+  try{ window.close(); }catch(e){}
+  setTimeout(function(){
+    /* cadangan: skema feloz://exit ditangani ExitActivity native */
+    try{ window.location.href = "feloz://exit"; }catch(e){}
+  }, 800);
+}
+function tbConfirmPaint(){
+  tbConfirmBtns.forEach(function(b, i){
+    var on = (i === tbConfirmFocus);
+    b.style.outline = on ? "5px solid #ffffff" : "2px solid rgba(255,255,255,0.25)";
+    b.style.background = on ? (i === 1 ? "#c40f0f" : "#3a3a3a") : "rgba(255,255,255,0.08)";
+    b.style.transform = on ? "scale(1.06)" : "scale(1)";
+    b.style.boxShadow = on ? "0 0 30px rgba(255,32,18,0.6)" : "none";
+  });
+}
+function tbConfirmShow(){
+  try{
+    var host = document.body || document.documentElement;
+    if (!host) return;
+    if (!tbConfirmRoot){
+      tbConfirmRoot = document.createElement("div");
+      tbConfirmRoot.id = "feloz-keluar-dialog";
+      tbConfirmRoot.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(8,0,0,0.78);z-index:2147483647;font-family:Roboto,Arial,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center";
+      var card = document.createElement("div");
+      card.style.cssText = "background:linear-gradient(180deg,#2a0303,#120101);border:2px solid rgba(255,64,48,0.5);border-radius:24px;padding:44px 56px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,0.7)";
+      var title = document.createElement("div");
+      title.textContent = "Keluar dari Feloz Tube?";
+      title.style.cssText = "font-size:40px;font-weight:800;margin-bottom:14px";
+      card.appendChild(title);
+      var sub = document.createElement("div");
+      sub.textContent = "Aplikasi ditutup dan kembali ke menu box.";
+      sub.style.cssText = "font-size:25px;color:#e8c9c9;margin-bottom:34px";
+      card.appendChild(sub);
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:26px;justify-content:center";
+      ["Batal", "Keluar"].forEach(function(label, i){
+        var b = document.createElement("div");
+        b.textContent = label;
+        b.style.cssText = "min-width:220px;padding:20px 34px;border-radius:999px;font-size:30px;font-weight:800;cursor:pointer;box-sizing:border-box";
+        b.addEventListener("click", function(){ tbConfirmFocus = i; tbConfirmPaint(); tbConfirmChoose(); });
+        row.appendChild(b);
+        tbConfirmBtns.push(b);
+      });
+      card.appendChild(row);
+      tbConfirmRoot.appendChild(card);
+      host.appendChild(tbConfirmRoot);
+    }
+    tbConfirmOpen = true;
+    tbConfirmFocus = 0; /* fokus awal aman: Batal */
+    tbConfirmRoot.style.display = "flex";
+    tbConfirmPaint();
+  }catch(e){}
+}
+function tbConfirmHide(){
+  tbConfirmOpen = false;
+  if (tbConfirmRoot) tbConfirmRoot.style.display = "none";
+}
+function tbConfirmChoose(){
+  if (tbConfirmFocus === 1){ tbConfirmHide(); tbDoExit(); }
+  else tbConfirmHide();
+}
+
+/* deteksi OK/klik menu Keluar (ketat, seperti Wallpaper) */
+function tbEntryEl(){
+  try{
+    var all = document.querySelectorAll("ytlr-guide-entry-renderer,yt-guide-entry-renderer,[class*='guide-entry'],ytlr-guide-response *");
+    for (var i = 0; i < all.length; i++){
+      var tx = (all[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (tx === "Keluar") return all[i];
+    }
+  }catch(e){}
+  return null;
+}
+function tbIsFocused(el){
+  if (!el) return false;
+  try{
+    var ae = document.activeElement;
+    if (ae && ae !== document.body && ae !== document.documentElement && (ae === el || el.contains(ae))) return true;
+    var f = document.querySelector(":focus");
+    if (f && f !== document.body && f !== document.documentElement && (f === el || el.contains(f))) return true;
+    var z = document.querySelector(".zylon-focus");
+    if (z && (z === el || el.contains(z))) return true;
+    var cls = (el.className && el.className.toString) ? el.className.toString() : "";
+    if (/zylon-focus|focused/i.test(cls)) return true;
+    if (el.hasAttribute && el.hasAttribute("focused")) return true;
+    if (el.querySelector && el.querySelector(".zylon-focus,[focused]")) return true;
+  }catch(e){}
+  return false;
+}
+
+function tbKeyHandler(ev){
+  var code = ev.keyCode || ev.which || 0;
+  var isBack = (code === 27 || code === 461 || code === 10009 || code === 8 || code === 4);
+  if (tbConfirmOpen){
+    if (ev.type !== "keydown"){ ev.preventDefault(); ev.stopPropagation(); return false; }
+    ev.preventDefault(); ev.stopPropagation();
+    if (code === 37 || code === 39){ tbConfirmFocus = tbConfirmFocus === 0 ? 1 : 0; tbConfirmPaint(); }
+    else if (code === 13 || code === 32) tbConfirmChoose();
+    else if (isBack) tbConfirmHide();
+    return false;
+  }
+  if (ev.type !== "keydown") return;
+  /* OK pada menu Keluar = dialog konfirmasi */
+  if (code === 13 || code === 32){
+    var el = tbEntryEl();
+    if (el && tbIsFocused(el) && !tbOverlayOpen()){
+      ev.preventDefault(); ev.stopPropagation(); tbConfirmShow(); return false;
+    }
+    return;
+  }
+  /* Back di Beranda/root = keluar aplikasi satu kali tekan.
+     Di tempat lain (putar/Shorts/Karaoke/cari/panel) Back dibiarkan
+     kembali satu langkah seperti biasa; overlay Karaoke/Wallpaper
+     menangani Back sendiri lebih dulu. */
+  if (isBack && !tbOverlayOpen() && tbRootRoute()){
+    ev.preventDefault(); ev.stopPropagation();
+    tbDoExit();
+    return false;
+  }
+}
+document.addEventListener("keydown", tbKeyHandler, true);
+document.addEventListener("keypress", tbKeyHandler, true);
+document.addEventListener("keyup", tbKeyHandler, true);
+document.addEventListener("click", function(ev){
+  if (tbConfirmOpen || tbOverlayOpen()) return;
+  try{
+    var el = tbEntryEl();
+    if (el && ev.target && (ev.target === el || el.contains(ev.target))){
+      ev.preventDefault(); ev.stopPropagation(); tbConfirmShow();
+    }
   }catch(e){}
 }, true);
 })();
