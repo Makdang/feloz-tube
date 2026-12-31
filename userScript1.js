@@ -580,8 +580,8 @@ function fkSetFocus(el){
   if(!el)return;
   if(fkFocus){fkFocus.style.outline="";fkFocus.style.outlineOffset="";fkFocus.style.transform="";fkFocus.style.boxShadow="";}
   fkFocus=el;
-  el.style.outline="5px solid #ffffff";el.style.outlineOffset="2px";
-  el.style.boxShadow="0 12px 30px rgba(0,0,0,0.55)"; /* v7.31: ring merah fokus dihapus */
+  el.style.outline="5px solid #ffffff";el.style.outlineOffset="-5px";
+  el.style.boxShadow="none"; /* v7.32: fokus pas di dalam kotak, tidak melebihi */
   try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){try{el.scrollIntoView(false);}catch(e2){}}
 }
 function fkMove(dir){
@@ -1095,9 +1095,7 @@ function tbStyle(){
       "ytlr-thumbnail,yt-thumbnail{border-radius:16px !important;}" +
       "ytlr-rich-item-renderer.zylon-focus,ytlr-video-renderer.zylon-focus,ytlr-grid-video-renderer.zylon-focus,ytlr-compact-video-renderer.zylon-focus," +
       "ytlr-rich-item-renderer[focused],ytlr-video-renderer[focused],ytlr-grid-video-renderer[focused],ytlr-compact-video-renderer[focused]{" +
-      "outline:4px solid #ffffff !important;outline-offset:3px !important;border-radius:18px !important;" +
-      "box-shadow:0 16px 36px rgba(0,0,0,0.6) !important;" +
-      "background:rgba(255,255,255,0.08) !important;}" +
+      "outline:none !important;box-shadow:none !important;background:transparent !important;}" +
       /* judul rak aksen merah */
       "ytlr-shelf-renderer [class*='title'],ytlr-rich-shelf-renderer [class*='title']{text-shadow:0 2px 14px rgba(255,32,18,0.35) !important;}" +
       /* pil/chip terpilih merah */
@@ -1337,7 +1335,7 @@ document.addEventListener("click", function(ev){
 ;(function(){
 "use strict";
 var fx=null;
-try{ window.__felozFokus = "putih-original-v731"; }catch(e){}
+try{ window.__felozFokus = "putih-pas-kotak-v732"; }catch(e){}
 function fxPlay(){try{return /([#\/](watch|shorts|reel)([?&#\/]|$)|FEshorts)/.test(window.location.href);}catch(e){return false;}}
 function fxOverlay(){
   try{
@@ -1394,7 +1392,7 @@ function fxTick(){
     if(!fx||!document.contains(fx)){
       fx=document.createElement("div");
       fx.id="feloz-fokus-putih";
-      fx.style.cssText="position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;border:5px solid #ffffff;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,0.55);box-sizing:border-box;display:none;background:transparent;will-change:transform,width,height;transition:transform 210ms cubic-bezier(0.22,0.61,0.21,1),width 210ms cubic-bezier(0.22,0.61,0.21,1),height 210ms cubic-bezier(0.22,0.61,0.21,1),opacity 120ms ease";
+      fx.style.cssText="position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;border:5px solid #ffffff;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.35);box-sizing:border-box;display:none;background:transparent;transition:none";
       host.appendChild(fx);
     }
     var ov=fxOverlay();
@@ -1404,37 +1402,53 @@ function fxTick(){
     }catch(e){}
     if(fxPlay()||ov){fx.style.display="none";return;}
     var el=fxFocused();
-    if(!el){fx.style.display="none";return;}
-    var target=el;
+    if(!el){fx.style.display="none";window.__fxPrevEl=null;return;}
+    /* v7.32: animasi pas di kotak video saja, jangan melebihi.
+       Cari thumbnail di dalam kartu (termasuk shadow DOM); bila
+       tidak ketemu, kotak video = area 16:9 di atas kartu.
+       Bingkai TIDAK meluncur/memanjak dari kartu lama: langsung
+       muncul di tujuan, inset mengecil 12->2px dalam 140ms di
+       dalam batas kotak itu saja, tanpa scale keluar kotak. */
+    var er=el.getBoundingClientRect();
+    var r=null;
     try{
-      var img=el.querySelector?el.querySelector("img"):null;
-      if(img){
-        var ir=img.getBoundingClientRect();
-        if(ir.width>=120&&ir.height>=60)target=img;
-      }
+      var best=null,bestArea=0,seen=[];
+      (function walk(root,depth){
+        if(!root||depth>4||seen.indexOf(root)>=0)return;seen.push(root);
+        var els=[];try{els=root.querySelectorAll?root.querySelectorAll("img,ytlr-thumbnail,yt-thumbnail"):[];}catch(e){}
+        for(var i=0;i<els.length;i++){
+          try{
+            var ir=els[i].getBoundingClientRect();
+            if(ir.width>=120&&ir.height>=60&&ir.width>=er.width*0.7&&ir.height<=er.width*0.75&&Math.abs(ir.top-er.top)<=24&&ir.left>=er.left-8&&ir.right<=er.right+8){
+              var a=ir.width*ir.height;if(a>bestArea){bestArea=a;best=ir;}
+            }
+          }catch(e){}
+        }
+        var all=[];try{all=root.querySelectorAll?root.querySelectorAll("*"):[];}catch(e){}
+        for(var j=0;j<all.length;j++){try{if(all[j].shadowRoot)walk(all[j].shadowRoot,depth+1);}catch(e){}}
+      })(el,0);
+      if(best)r=best;
     }catch(e){}
-    var r=target.getBoundingClientRect();
-    /* v7.30 animasi halus ala YouTube original: bingkai bergerak
-       dengan transform+transisi, bukan melompat tiap 50ms. */
-    if(window.__fxPrevEl&&window.__fxPrevEl!==el){
-      try{window.__fxPrevEl.style.transform="";window.__fxPrevEl.style.zIndex="";}catch(e2){}
+    if(!r){
+      if(er.width>=240){r={left:er.left,top:er.top,width:er.width,height:Math.min(er.height,er.width*9/16)};}
+      else r=er;
     }
+    if(window.__fxPrevEl&&window.__fxPrevEl!==el){
+      try{window.__fxPrevEl.style.transform="";window.__fxPrevEl.style.zIndex="";window.__fxPrevKey=null;window.__fxAnimStart=Date.now();}catch(e2){}
+    }
+    if(!window.__fxPrevEl)window.__fxAnimStart=Date.now();
     window.__fxPrevEl=el;
-    try{
-      var isGuide=/GUIDE/.test((el.tagName||"").toUpperCase())||r.width<240;
-      el.style.transition="transform 210ms cubic-bezier(0.22,0.61,0.21,1),box-shadow 210ms ease,background 210ms ease";
-      el.style.transformOrigin="center center";
-      el.style.transform=isGuide?"translateX(5px) scale(1.06)":"scale(1.035)";
-      el.style.zIndex="5";
-    }catch(e3){}
-    var wasHidden=(fx.style.display!=="block");
-    if(wasHidden)fx.style.transition="none";
-    fx.style.transform="translate3d("+(r.left-3)+"px,"+(r.top-3)+"px,0)";
-    fx.style.width=(r.width+6)+"px";
-    fx.style.height=(r.height+6)+"px";
+    try{el.style.transform="";el.style.zIndex="";}catch(e3){}
+    var t=Math.min(1,(Date.now()-(window.__fxAnimStart||0))/140);
+    var ease=1-Math.pow(1-t,3);
+    var inset=12-(10*ease);
+    if(r.width<200||r.height<80)inset=2;
+    fx.style.transition="none";
+    fx.style.opacity=String(0.35+(0.65*ease));
+    fx.style.transform="translate3d("+(r.left+inset)+"px,"+(r.top+inset)+"px,0)";
+    fx.style.width=Math.max(0,r.width-(inset*2))+"px";
+    fx.style.height=Math.max(0,r.height-(inset*2))+"px";
     fx.style.display="block";
-    if(wasHidden){try{void fx.offsetWidth;}catch(e4){}
-      fx.style.transition="transform 210ms cubic-bezier(0.22,0.61,0.21,1),width 210ms cubic-bezier(0.22,0.61,0.21,1),height 210ms cubic-bezier(0.22,0.61,0.21,1),opacity 120ms ease";}
   }catch(e){}
 }
 setInterval(fxTick,120);
@@ -1442,7 +1456,7 @@ var fxUntil=0,fxRafOn=false;
 function fxLoop(){fxTick();if(Date.now()<fxUntil){requestAnimationFrame(fxLoop);}else{fxRafOn=false;}}
 try{window.addEventListener("keydown",function(ev){
   var c=ev.keyCode||ev.which;
-  if(c>=37&&c<=40){fxUntil=Date.now()+420;if(!fxRafOn){fxRafOn=true;requestAnimationFrame(fxLoop);}}
+  if(c>=37&&c<=40){fxUntil=Date.now()+300;if(!fxRafOn){fxRafOn=true;requestAnimationFrame(fxLoop);}}
 },true);}catch(e){}
 try{window.addEventListener("hashchange",fxTick);}catch(e){}
 fxTick();
