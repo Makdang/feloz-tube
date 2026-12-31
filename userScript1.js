@@ -581,7 +581,7 @@ function fkSetFocus(el){
   if(fkFocus){fkFocus.style.outline="";fkFocus.style.outlineOffset="";fkFocus.style.transform="";fkFocus.style.boxShadow="";}
   fkFocus=el;
   el.style.outline="5px solid #ffffff";el.style.outlineOffset="2px";
-  el.style.boxShadow="0 0 0 9px #e62117, 0 12px 30px rgba(0,0,0,0.55)";
+  el.style.boxShadow="0 12px 30px rgba(0,0,0,0.55)"; /* v7.31: ring merah fokus dihapus */
   try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){try{el.scrollIntoView(false);}catch(e2){}}
 }
 function fkMove(dir){
@@ -1021,7 +1021,8 @@ document.addEventListener("click", function(ev){
    Pilihan user 2026-12-31: "Pilih B Bioskop Merah".
    - Latar hitam-merah bioskop, cahaya tirai merah halus di tepi,
      sidebar gelap, menu Karaoke merah menonjol, kartu video gelap
-     membulat, fokus merah menyala jelas.
+     membulat. v7.31: fokus PUTIH seperti YouTube TV original
+     (bingkai/glow/bayangan merah fokus dihapus atas perintah user).
    - Fitur Wallpaper TETAP LENGKAP: menu Wallpaper, Tanpa Wallpaper
      + 11 gambar user, pratinjau fokus, OK pakai+simpan, Back batal.
      Tema B adalah tampilan dasar saat Tanpa Wallpaper; wallpaper
@@ -1081,20 +1082,22 @@ function tbStyle(){
       "ytlr-guide-entry-renderer.zylon-focus,yt-guide-entry-renderer.zylon-focus," +
       "ytlr-guide-entry-renderer[focused],yt-guide-entry-renderer[focused]," +
       "ytlr-guide-entry-renderer:focus,yt-guide-entry-renderer:focus{" +
-      "background:linear-gradient(90deg,#c40f0f 0%,#7a0505 100%) !important;" +
-      "box-shadow:0 0 0 3px #ff3524,0 0 26px rgba(255,32,18,0.65) !important;border-radius:14px !important;}" +
+      "background:#ffffff !important;color:#0f0f0f !important;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,0.45) !important;border-radius:14px !important;}" +
+      "ytlr-guide-entry-renderer.zylon-focus *,yt-guide-entry-renderer.zylon-focus *," +
+      "ytlr-guide-entry-renderer[focused] *,yt-guide-entry-renderer[focused] *{color:#0f0f0f !important;}" +
       /* menu Karaoke + Keluar merah menonjol */
       ".feloz-menu-merah{background:linear-gradient(90deg,rgba(164,8,8,0.88) 0%,rgba(92,3,3,0.72) 100%) !important;border-radius:14px !important;box-shadow:inset 0 0 0 1px rgba(255,96,80,0.45) !important;}" +
       ".feloz-menu-keluar{background:linear-gradient(90deg,rgba(70,4,4,0.9) 0%,rgba(34,2,2,0.75) 100%) !important;border-radius:14px !important;box-shadow:inset 0 0 0 1px rgba(255,64,48,0.4) !important;}" +
-      /* kartu video gelap membulat + fokus merah menyala */
+      /* kartu video gelap membulat + fokus putih original (v7.31) */
       "ytlr-rich-item-renderer,ytlr-video-renderer,ytlr-grid-video-renderer,ytlr-compact-video-renderer{border-radius:18px !important;}" +
       "ytlr-rich-item-renderer img,ytlr-video-renderer img,ytlr-grid-video-renderer img,ytlr-compact-video-renderer img," +
       "ytlr-thumbnail,yt-thumbnail{border-radius:16px !important;}" +
       "ytlr-rich-item-renderer.zylon-focus,ytlr-video-renderer.zylon-focus,ytlr-grid-video-renderer.zylon-focus,ytlr-compact-video-renderer.zylon-focus," +
       "ytlr-rich-item-renderer[focused],ytlr-video-renderer[focused],ytlr-grid-video-renderer[focused],ytlr-compact-video-renderer[focused]{" +
-      "outline:4px solid #ff2a1e !important;outline-offset:3px !important;border-radius:18px !important;" +
-      "box-shadow:0 0 0 4px rgba(255,42,30,0.35),0 0 34px rgba(255,32,18,0.7),0 16px 36px rgba(0,0,0,0.6) !important;" +
-      "background:linear-gradient(180deg,rgba(64,4,4,0.92),rgba(20,2,2,0.96)) !important;}" +
+      "outline:4px solid #ffffff !important;outline-offset:3px !important;border-radius:18px !important;" +
+      "box-shadow:0 16px 36px rgba(0,0,0,0.6) !important;" +
+      "background:rgba(255,255,255,0.08) !important;}" +
       /* judul rak aksen merah */
       "ytlr-shelf-renderer [class*='title'],ytlr-rich-shelf-renderer [class*='title']{text-shadow:0 2px 14px rgba(255,32,18,0.35) !important;}" +
       /* pil/chip terpilih merah */
@@ -1201,7 +1204,7 @@ function tbConfirmPaint(){
     b.style.outline = on ? "5px solid #ffffff" : "2px solid rgba(255,255,255,0.25)";
     b.style.background = on ? (i === 1 ? "#c40f0f" : "#3a3a3a") : "rgba(255,255,255,0.08)";
     b.style.transform = on ? "scale(1.06)" : "scale(1)";
-    b.style.boxShadow = on ? "0 0 30px rgba(255,32,18,0.6)" : "none";
+    b.style.boxShadow = on ? "0 10px 28px rgba(0,0,0,0.5)" : "none";
   });
 }
 function tbConfirmShow(){
@@ -1323,15 +1326,18 @@ document.addEventListener("click", function(ev){
 }, true);
 })();
 
-/* ===== Feloz Tube v7.27: fokus merah terlihat + penanda overlay =====
-   Fokus Kabuki di box asli tampil putih dan selektor CSS tema tidak
-   kena, jadi bingkai merah digambar mengikuti elemen fokus asli.
+/* ===== Feloz Tube v7.31: fokus putih original + penanda overlay =====
+   Perintah user: "animasi merah nya di hapus saja animasi geser".
+   Bingkai mengikuti elemen fokus asli dengan gaya YouTube TV
+   original: bingkai putih, bayangan netral, tanpa glow merah;
+   kartu membesar halus scale, sidebar bergeser halus (v7.30).
    Judul FELOZ-OVERLAY memberi tahu native BackHelper bahwa overlay
    Karaoke/Wallpaper/dialog sedang terbuka: Back kembali satu
    langkah, bukan keluar aplikasi. */
 ;(function(){
 "use strict";
 var fx=null;
+try{ window.__felozFokus = "putih-original-v731"; }catch(e){}
 function fxPlay(){try{return /([#\/](watch|shorts|reel)([?&#\/]|$)|FEshorts)/.test(window.location.href);}catch(e){return false;}}
 function fxOverlay(){
   try{
@@ -1359,7 +1365,7 @@ function fxFocused(){
   for(var i=0;i<cands.length;i++){
     var el=cands[i];
     if(!el||el===document.body||el===document.documentElement)continue;
-    if(el.id==="feloz-logo-kanan"||el.id==="feloz-fokus-merah")continue;
+    if(el.id==="feloz-logo-kanan"||el.id==="feloz-fokus-putih")continue;
     try{
       var r=el.getBoundingClientRect();
       if(r.width<40||r.height<24||r.width>1500||r.height>900)continue;
@@ -1368,7 +1374,7 @@ function fxFocused(){
       return el;
     }catch(e){}
   }
-  /* Fokus awal Kabuki kadang belum ber-class: bingkai merah
+  /* Fokus awal Kabuki kadang belum ber-class: bingkai putih
      langsung di kartu pertama Beranda sampai fokus asli terbaca. */
   if(!fxSeenReal && !fxPlay()){
     try{
@@ -1387,8 +1393,8 @@ function fxTick(){
     if(!host)return;
     if(!fx||!document.contains(fx)){
       fx=document.createElement("div");
-      fx.id="feloz-fokus-merah";
-      fx.style.cssText="position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;border:6px solid #ff2a1e;border-radius:18px;box-shadow:0 0 0 3px rgba(255,42,30,0.35),0 0 34px rgba(255,32,18,0.75),0 18px 40px rgba(0,0,0,0.55);box-sizing:border-box;display:none;background:transparent;will-change:transform,width,height;transition:transform 210ms cubic-bezier(0.22,0.61,0.21,1),width 210ms cubic-bezier(0.22,0.61,0.21,1),height 210ms cubic-bezier(0.22,0.61,0.21,1),opacity 120ms ease";
+      fx.id="feloz-fokus-putih";
+      fx.style.cssText="position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;border:5px solid #ffffff;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,0.55);box-sizing:border-box;display:none;background:transparent;will-change:transform,width,height;transition:transform 210ms cubic-bezier(0.22,0.61,0.21,1),width 210ms cubic-bezier(0.22,0.61,0.21,1),height 210ms cubic-bezier(0.22,0.61,0.21,1),opacity 120ms ease";
       host.appendChild(fx);
     }
     var ov=fxOverlay();
