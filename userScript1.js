@@ -23,12 +23,12 @@ function fkKaraokeQuery(q){q=(q||"").trim();return /karaoke|karoke/i.test(q)?q:(
 fkSearches=fkSearches.map(function(x){return fkKaraokeQuery(x);}).filter(function(x,i,a){return a.indexOf(x)===i;}).slice(0,12);
 function fkSaveSearch(q){q=fkKaraokeQuery(q);if(q.length<2)return;fkSearches=fkSearches.filter(function(x){return x.toLowerCase()!==q.toLowerCase();});fkSearches.unshift(q);fkSearches=fkSearches.slice(0,12);try{window.localStorage.setItem("felozKaraokeSearches",JSON.stringify(fkSearches));}catch(e){}}
 var fkFocusTouched=false,fkPendingResultFocus=false,fkLastAddedId=null,fkSwallowUntil=0;
-var fkReturn=null;
+var fkReturn=null,fkScrollY=0;
 try{fkReturn=JSON.parse(window.localStorage.getItem("felozKaraokeReturn")||"null");}catch(e){fkReturn=null;}
 function fkSaveReturn(song){
   try{
     var list=document.getElementById("fk-results");
-    fkReturn={view:fkView,query:fkQuery,results:(fkResults||[]).slice(0,30),title:(document.getElementById("fk-result-title")||{}).textContent||"",focusAction:fkFocus&&fkFocus.__fkAction,focusData:fkFocus&&fkFocus.__fkData,songId:song&&song.id,scrollTop:list?list.scrollTop:0};
+    fkReturn={view:fkView,query:fkQuery,results:(fkResults||[]).slice(0,30),title:(document.getElementById("fk-result-title")||{}).textContent||"",focusAction:fkFocus&&fkFocus.__fkAction,focusData:fkFocus&&fkFocus.__fkData,songId:song&&song.id,scrollTop:fkScrollY};
     window.localStorage.setItem("felozKaraokeReturn",JSON.stringify(fkReturn));
   }catch(e){}
 }
@@ -55,7 +55,7 @@ function fkRestoreReturn(){
   }
   if(!target&&fkReturn)for(var k=0;k<items.length;k++)if(items[k].__fkAction===fkReturn.focusAction&&items[k].__fkData===fkReturn.focusData){target=items[k];break;}
   fkSetFocus(target||fkFirstResult()||items[0]);
-  try{var list=document.getElementById("fk-results");if(list&&fkReturn&&typeof fkReturn.scrollTop==="number"&&target&&list.contains(target)){var lr=list.getBoundingClientRect(),tr=target.getBoundingClientRect();if(tr.top>=lr.top&&tr.bottom<=lr.bottom)list.scrollTop=fkReturn.scrollTop;}}catch(e){}
+  /* fkSetFocus di atas sudah menggeser daftar ke lagu yang tadi diputar */
 }
 var fkKbOpen=false,fkQueueOpen=false; /* beranda seperti YouTube: keyboard + antrian = panel dibuka saat perlu */
 try{fkQueue=JSON.parse(window.localStorage.getItem("felozKaraokeQueue")||"[]")||[]}catch(e){fkQueue=[]}
@@ -491,8 +491,10 @@ function fkBuild(){
   rhead.appendChild(fkFocusable(fkEl("div","font-size:25px;font-weight:700;padding:8px 18px;border-radius:999px;white-space:nowrap","Lihat Semua  ›"),"songs-all"));
   rhead.id="fk-rhead";stage.appendChild(rhead);
 
-  var rlist=fkEl("div","position:absolute;left:36px;top:652px;width:1848px;height:412px;overflow-y:auto;overflow-x:hidden;padding:10px 4px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-content:flex-start;gap:26px 28px");
-  rlist.id="fk-results";stage.appendChild(rlist);
+  var rlist=fkEl("div","position:absolute;left:36px;top:652px;width:1848px;height:412px;overflow:hidden;box-sizing:border-box");
+  rlist.id="fk-results";
+  var rinner=fkEl("div","display:flex;flex-wrap:wrap;align-content:flex-start;gap:26px 28px;padding:10px 4px;box-sizing:border-box;will-change:transform");
+  rinner.id="fk-results-inner";rlist.appendChild(rinner);stage.appendChild(rlist);
 
   /* SATU-SATUNYA pencarian Karaoke: layar seperti foto YouTube TV.
      Kiri riwayat/saran karaoke, tengah keyboard A-Z, bawah rekomendasi karaoke. */
@@ -589,9 +591,10 @@ function fkSyncViewChips(){
 function fkRenderResults(){
   var list=document.getElementById("fk-results");if(!list)return;
   fkSyncViewChips();fkSyncWallpaper();
-  fkClear(list);
+  var inner=document.getElementById("fk-results-inner")||list;
+  fkClear(inner);fkScrollY=0;inner.style.transform="translateY(0px)";
   var songs=fkView==="riwayat"?fkHistory:fkResults;
-  if(!songs.length){list.appendChild(fkEl("div","font-size:27px;color:#e8e8ee;line-height:1.5;padding:12px;text-shadow:0 2px 8px rgba(0,0,0,0.8)",fkView==="riwayat"?"Riwayat Karaoke masih kosong. Lagu yang diputar di Mode Karaoke akan tercatat di sini, terpisah dari Riwayat YouTube.":"Tidak ada hasil. Coba kata lain."));return;}
+  if(!songs.length){inner.appendChild(fkEl("div","font-size:27px;color:#e8e8ee;line-height:1.5;padding:12px;text-shadow:0 2px 8px rgba(0,0,0,0.8)",fkView==="riwayat"?"Riwayat Karaoke masih kosong. Lagu yang diputar di Mode Karaoke akan tercatat di sini, terpisah dari Riwayat YouTube.":"Tidak ada hasil. Coba kata lain."));return;}
   songs.slice(0,30).forEach(function(song,i){
     var card=fkEl("div","width:340px;box-sizing:border-box");
     var item=fkFocusable(fkEl("div","box-sizing:border-box;border-radius:16px"),fkView==="riwayat"?"hist-play":"play",i);
@@ -614,7 +617,7 @@ function fkRenderResults(){
       btnRow.appendChild(fkFocusable(fkEl("div","font-size:22px;font-weight:800;padding:9px 20px;border-radius:999px;background:rgba(255,255,255,0.16)","✕ Hapus"),"hist-del",i));
     }
     card.appendChild(btnRow);
-    list.appendChild(card);
+    inner.appendChild(card);
   });
 }
 function fkDoSearch(q){
@@ -656,6 +659,13 @@ function fkFocusables(){
   return out;
 }
 function fkFirstResult(){var l=document.getElementById("fk-results");return l?l.querySelector("[data-fk]"):null;}
+function fkApplyScroll(y){
+  var list=document.getElementById("fk-results"),inner=document.getElementById("fk-results-inner");
+  if(!list||!inner){fkScrollY=0;return;}
+  var maxY=Math.max(0,inner.offsetHeight-list.clientHeight);
+  fkScrollY=Math.max(0,Math.min(maxY,y||0));
+  inner.style.transform="translateY(-"+fkScrollY+"px)";
+}
 function fkSetFocus(el){
   if(!el)return;
   if(fkFocus){fkFocus.style.outline="";fkFocus.style.outlineOffset="";fkFocus.style.transform="";fkFocus.style.boxShadow="";}
@@ -667,10 +677,13 @@ function fkSetFocus(el){
     if(fkList&&fkList.contains(el)){
       fkInList=true;
       var lr=fkList.getBoundingClientRect(),er=el.getBoundingClientRect();
-      if(er.top<lr.top+8)fkList.scrollTop=Math.max(0,fkList.scrollTop-(lr.top+8-er.top));
-      else if(er.bottom>lr.bottom-8)fkList.scrollTop=fkList.scrollTop+(er.bottom-(lr.bottom-8));
+      var sc=fkList.offsetWidth?lr.width/fkList.offsetWidth:1;if(!sc||sc<=0)sc=1;
+      var ny=fkScrollY;
+      if(er.top<lr.top+8)ny-=(lr.top+8-er.top)/sc;
+      else if(er.bottom>lr.bottom-8)ny+=(er.bottom-(lr.bottom-8))/sc;
+      fkApplyScroll(ny);
     }else if(fkList&&fkRoot&&fkRoot.contains(el)&&!document.getElementById("fk-kbpanel").contains(el)){
-      fkList.scrollTop=0;
+      fkApplyScroll(0);
     }
   }catch(e){}
   if(!fkInList)try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){}
