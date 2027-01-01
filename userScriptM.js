@@ -1,4 +1,4 @@
-/* ===== Feloz Musik v4.3 splash: FELOZ MUSIK + loading, tanpa YouTube =====
+/* ===== Feloz Musik v4.6 splash C Gelombang Suara cepat: FELOZ MUSIK + loading, tanpa YouTube =====
    Jalan paling awal sebelum inti Tube/overlay. Lapis pertama sekarang
    splash NATIVE (SplashOverlay di MainActivity.onCreate + windowBackground
    FELOZ MUSIK) yang menutup hitam awal dan celah reload/login sebelum
@@ -26,7 +26,7 @@
    pemutar tidak tertutup lama, deteksi login tetap jalan. */
 ;(function(){
 "use strict";
-var MIN_MS=9000,STABLE_MS=1500,LOGIN_MAX_MS=15000,HARD_MS=24000,TICK_MS=250;
+var MIN_MS=2500,STABLE_MS=700,LOGIN_MAX_MS=8000,HARD_MS=14000,TICK_MS=150;
 var KEY="felozMusikSplashStart";
 var isWatch=false;
 try{isWatch=/[#\/]watch/.test(window.location.href||"");}catch(e){}
@@ -69,7 +69,7 @@ function build(){
     st.id="fm-splash-style";
     st.textContent=
       "@keyframes fmSplashSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}"+
-      "@keyframes fmSplashBar{0%{width:6%}55%{width:68%}100%{width:94%}}"+
+      "@keyframes fmWave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}"+
       "@keyframes fmSplashDots{0%{opacity:.25}50%{opacity:1}100%{opacity:.25}}";
     (document.head||host).appendChild(st);
   }
@@ -87,11 +87,15 @@ function build(){
   var sub=document.createElement("div");
   sub.style.cssText="margin-top:16px;font-size:32px;font-weight:700;letter-spacing:8px;color:#f5c542;text-align:center";
   sub.textContent="PIRINGAN HITAM EMAS";root.appendChild(sub);
-  var track=document.createElement("div");
-  track.style.cssText="margin-top:58px;width:560px;max-width:70vw;height:14px;border-radius:999px;background:rgba(255,255,255,.14);border:2px solid rgba(245,197,66,.45);overflow:hidden";
-  var bar=document.createElement("div");
-  bar.style.cssText="height:100%;width:6%;border-radius:999px;background:linear-gradient(90deg,#8a6508,#f5c542,#ffe9b0);animation:fmSplashBar 2.6s ease-in-out infinite alternate";
-  track.appendChild(bar);root.appendChild(track);
+  var wave=document.createElement("div");
+  wave.style.cssText="margin-top:54px;height:110px;display:flex;align-items:center;gap:10px";
+  var heights=[34,58,86,110,72,44,96,64,38,80,104,56,90,48,70,100,42,62,88,52,76,36];
+  for(var wi=0;wi<heights.length;wi++){
+    var wb=document.createElement("div");
+    wb.style.cssText="width:14px;height:"+heights[wi]+"px;border-radius:999px;background:linear-gradient(180deg,#ffe9b0,#f5c542,#8a6508);box-shadow:0 0 18px rgba(245,197,66,.55);transform-origin:center;animation:fmWave .9s ease-in-out "+(wi*0.07)+"s infinite";
+    wave.appendChild(wb);
+  }
+  root.appendChild(wave);
   var load=document.createElement("div");
   load.style.cssText="margin-top:26px;font-size:30px;font-weight:600;color:#e8ddc0;animation:fmSplashDots 1.2s ease-in-out infinite";
   load.textContent="Memuat musik...";root.appendChild(load);
