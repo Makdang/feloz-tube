@@ -273,9 +273,11 @@ function fkPlay(song,fromQueue){
   if(!song||!song.id)return;
   if(!fkIsKaraoke(song.title,song.sub)){fkToast("Hanya lagu karaoke");return;}
   if(!fromQueue||!fkReturn)fkSaveReturn(song);
+  else if(fkReturn){fkReturn.songId=song.id;try{window.localStorage.setItem("felozKaraokeReturn",JSON.stringify(fkReturn));}catch(e){}}
   fkMode=true;fkCurrent=song;fkRecordHistory(song);
   try{window.localStorage.setItem("felozKaraokeCurrent",JSON.stringify(song));}catch(e){}
   fkHide(true);
+  fkShowVideoSurface();
   fkToastGlobal("♪ "+song.title);
   var ep={videoId:song.id};
   if(song.params)ep.params=song.params;
@@ -285,7 +287,9 @@ function fkPlay(song,fromQueue){
     try{
       var v=document.querySelector("video");
       var playing=v&&!v.paused&&v.currentTime>0.2;
-      if(playing){clearInterval(iv);return;}
+      if(playing)fkShowVideoSurface();
+      if(playing&&v.videoWidth>0){clearInterval(iv);return;}
+      if(playing&&Date.now()-started>7000){clearInterval(iv);window.location.assign("https://www.youtube.com/tv#/watch?v="+encodeURIComponent(song.id));return;}
       if(Date.now()-started>7000){
         clearInterval(iv);
         /* cadangan: muat penuh halaman TV dengan hash watch (deep-link),
@@ -304,17 +308,41 @@ function fkPlay(song,fromQueue){
     },900);
   }
 }
+function fkShowVideoSurface(){
+  try{
+    var c=document.getElementById("container");
+    if(c){c.style.setProperty("opacity","1","important");c.style.setProperty("visibility","visible","important");}
+    var vs=document.querySelectorAll("video");
+    for(var i=0;i<vs.length;i++){vs[i].style.setProperty("opacity","1","important");vs[i].style.setProperty("visibility","visible","important");vs[i].style.setProperty("display","block","important");}
+    var pl=document.querySelector(".html5-video-player");
+    if(pl){pl.style.setProperty("opacity","1","important");pl.style.setProperty("visibility","visible","important");}
+  }catch(e){}
+}
+function fkStopPlayer(){
+  try{var vs=document.querySelectorAll("video");for(var i=0;i<vs.length;i++){try{vs[i].pause();}catch(e){}}}catch(e){}
+  fkCurrent=null;
+  try{window.localStorage.removeItem("felozKaraokeCurrent");}catch(e){}
+  /* Keluar dari route watch supaya pemutar lama benar-benar berhenti,
+     tidak ada suara lagu lanjut di belakang overlay pencarian. */
+  try{if(window.location.href.indexOf("watch")!==-1)window.location.hash="#/";}catch(e){}
+}
 function fkNext(){
-  if(fkQueue.length){var n=fkQueue.shift();fkSave();fkPlay(n,true);}
-  else{fkCurrent=null;fkShow();}
+  if(fkQueue.length){var n=fkQueue.shift();fkSave();fkPlay(n,true);return;}
+  var list=(fkReturn&&fkReturn.results&&fkReturn.results.length)?fkReturn.results:fkResults;
+  var idx=-1;
+  if(fkCurrent)for(var i=0;i<list.length;i++)if(list[i].id===fkCurrent.id){idx=i;break;}
+  var nxt=(idx>=0&&idx+1<list.length)?list[idx+1]:null;
+  if(nxt){fkPlay(nxt,true);return;}
+  fkStopPlayer();fkRestoreReturn();
 }
 setInterval(function(){
   try{
     if(!fkMode||!fkCurrent)return;
     var v=document.querySelector("video");
     if(v&&!v.__fkBound){v.__fkBound=1;
-      v.addEventListener("ended",function(){if(fkMode&&fkCurrent)fkNext();});
+      v.addEventListener("ended",function(){if(fkMode&&fkCurrent&&!fkOpen)fkNext();});
     }
+    if(v&&fkCurrent&&!fkOpen&&v.duration>0&&v.currentTime>=v.duration-0.4&&!v.__fkEndedFor){v.__fkEndedFor=fkCurrent.id;fkNext();}
   }catch(e){}
 },1500);
 function fkToastGlobal(msg){
@@ -796,8 +824,8 @@ function fkKeyHandler(ev){
   if((code===27||code===461||code===10009||code===8||code===4)&&fkMode&&fkCurrent&&window.location.href.indexOf("watch")!==-1){
     ev.preventDefault();ev.stopPropagation();
     if(ev.type==="keydown"){
-      try{var v=document.querySelector("video");if(v)v.pause();}catch(e){}
-      fkRestoreReturn();
+      fkStopPlayer();
+      setTimeout(function(){fkRestoreReturn();},350);
     }
     return false;
   }
