@@ -311,7 +311,7 @@ function fkClock(){
     var el=document.getElementById("fk-clock");if(!el)return;
     var d=new Date(),hh=("0"+d.getHours()).slice(-2),mm=("0"+d.getMinutes()).slice(-2);
     var bl=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-    el.innerHTML="";
+    fkClear(el);
     var t=fkEl("div","font-size:40px;font-weight:800;line-height:1",hh+":"+mm);
     var dt=fkEl("div","font-size:20px;color:#d8d8de;margin-top:4px",d.getDate()+" "+bl[d.getMonth()]+" "+d.getFullYear());
     el.appendChild(t);el.appendChild(dt);
@@ -427,7 +427,7 @@ function fkBuild(){
   var clock=fkEl("div","text-align:left;min-width:150px");clock.id="fk-clock";head.appendChild(clock);
   stage.appendChild(head);
 
-  var banner=fkEl("div","position:absolute;left:36px;top:108px;width:1848px;height:300px;border-radius:22px;border:2px solid rgba(255,30,45,0.55);box-sizing:border-box;background-color:#0a0508;background-size:cover;background-position:center;box-shadow:0 18px 50px rgba(230,0,20,0.28)");
+  var banner=fkEl("div","position:absolute;left:36px;top:108px;width:1848px;height:300px;border-radius:22px;border:2px solid rgba(255,30,45,0.55);box-sizing:border-box;background-color:#0a0508;background-size:100% 100%;background-position:center;box-shadow:0 18px 50px rgba(230,0,20,0.28)");
   banner.id="fk-banner";banner.style.backgroundImage="url("+FK_BANNER+")";
   stage.appendChild(banner);
 
@@ -626,7 +626,16 @@ function fkSetFocus(el){
   fkFocus=el;
   el.style.outline="5px solid #ffffff";el.style.outlineOffset="2px";
   el.style.boxShadow="0 12px 30px rgba(0,0,0,0.55)";
-  try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){try{el.scrollIntoView(false);}catch(e2){}}
+  try{var fkList=document.getElementById("fk-results");
+    if(fkList&&fkList.contains(el)){
+      var fkTop=el.offsetTop||0,fkH=el.offsetHeight||0;
+      if(fkTop<fkList.scrollTop+8)fkList.scrollTop=Math.max(0,fkTop-8);
+      else if(fkTop+fkH>fkList.scrollTop+fkList.clientHeight-8)fkList.scrollTop=fkTop+fkH-fkList.clientHeight+8;
+    }else if(fkList&&fkRoot&&fkRoot.contains(el)&&!document.getElementById("fk-kbpanel").contains(el)){
+      fkList.scrollTop=0;
+    }
+  }catch(e){}
+  try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){}
 }
 function fkMove(dir){
   var items=fkFocusables();if(!items.length)return;
