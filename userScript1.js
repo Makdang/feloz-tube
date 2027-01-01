@@ -1037,7 +1037,7 @@ document.addEventListener("click", function(ev){
      logo, sambutan: tidak diubah. */
 ;(function(){
 "use strict";
-try{ window.__felozTemaB = "bioskop-merah-v727"; window.__felozFokus = "original-v734"; }catch(e){}
+try{ window.__felozTemaB = "bioskop-merah-v727"; window.__felozFokus = "original-v735-tanpa-keluar"; }catch(e){}
 
 function tbPlayRoute(){
   try{ return /([#\/](watch|shorts|reel)([?&#\/]|$)|FEshorts)/.test(window.location.href); }
@@ -1138,7 +1138,7 @@ function tbTick(){
     for (var i = 0; i < entries.length; i++){
       var tx = (entries[i].textContent || "").replace(/\s+/g, " ").trim();
       if (tx === "Karaoke" && entries[i].classList) entries[i].classList.add("feloz-menu-merah");
-      if (tx === "Keluar" && entries[i].classList) entries[i].classList.add("feloz-menu-keluar");
+      if (tx === "Keluar"){ entries[i].style.display = "none"; }
     }
   }catch(e){}
 }
@@ -1164,7 +1164,7 @@ try{
             if (items.length) terakhirDi = items;
             items.forEach(function(it, j){
               var t = it && it.guideEntryRenderer && it.guideEntryRenderer.formattedTitle && it.guideEntryRenderer.formattedTitle.simpleText;
-              if (t === "Keluar") sudahAda = true;
+              sudahAda = true; /* v7.35: menu Keluar dihapus, keluar hanya Back remot */
               if (t === "Setelan" || t === "Settings" || t === "Pengaturan"){ setelanDi = items; setelanIdx = j; }
               if (t === "Wallpaper"){ wallpaperDi = items; wallpaperIdx = j; }
             });
